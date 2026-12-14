@@ -58,6 +58,9 @@ function build(jsPDF,D){
  // 5. somatotipo
  sec('Somatotipo (Heath-Carter)');
  if(u.so){const[en,me,ec]=u.so;table([60,40,CW-100],[['Endomorfia',nf(en),'Adiposidade relativa'],['Mesomorfia',nf(me),'Robustez músculo-esquelética relativa'],['Ectomorfia',nf(ec),'Linearidade relativa']],{head:['Componente','Valor','Significado'],s:8.5});
+  const N3=['Endomorfia','Mesomorfia','Ectomorfia'],o3=[en,me,ec].map((v,i)=>[v,i]).sort((p,q)=>q[0]-p[0]),pf=v=>nf(v);
+  const dm=o3[0][0]-o3[2][0]<.5?'Componentes equilibrados (diferença menor que 0,5 entre eles)':'Componente predominante: '+N3[o3[0][1]]+' ('+pf(o3[0][0])+')'+(o3[0][0]-o3[1][0]<.5?' - '+N3[o3[1][1]].toLowerCase()+' muito próxima ('+pf(o3[1][0])+'): diferença menor que 0,5':'');
+  y+=1;txt(dm+'.',M,y+3,{s:8.5,c:MUT});y+=7;
   need(62);const bx=M+CW/2-35,by=y,bw=70,bh=56,x=ec-en,yy=2*me-(en+ec),px=bx+bw/2+Math.max(-8,Math.min(8,x))*(bw/2/8.6),py=by+bh-((Math.max(-10,Math.min(16,yy))+10)/26)*bh;
   doc.setDrawColor(...LIN);doc.setLineWidth(.3);doc.rect(bx,by,bw,bh);doc.line(bx+bw/2,by,bx+bw/2,by+bh);const y0=by+bh-(10/26)*bh;doc.line(bx,y0,bx+bw,y0);
   txt('Endomorfo',bx+1,by+bh+4,{s:7,c:MUT});txt('Ectomorfo',bx+bw-1,by+bh+4,{s:7,c:MUT,a:'right'});txt('Mesomorfo',bx+bw/2+1,by+3.5,{s:7,c:MUT});

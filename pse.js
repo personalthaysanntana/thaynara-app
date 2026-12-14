@@ -1,5 +1,6 @@
 /* PSE — percepção subjetiva de esforço: escolha da escala pela profissional, seleção visual pelo aluno e histórico */
 (function(){
+const EMO=['😌','🙂','😊','😐','😅','😓','😰','😖','😫','🥵','😵'];
 const SC={
  omni:{nome:'OMNI-RES',sub:'escala de percepção de esforço para exercícios resistidos (musculação)',img:'omni-',
   lab:{0:'Extremamente fácil',2:'Fácil',4:'Um pouco fácil',6:'Um pouco difícil',8:'Difícil',10:'Extremamente difícil'}},
@@ -13,7 +14,7 @@ const SEL={};
 const st=document.createElement('style');
 st.textContent=`.pse .pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px;margin:10px 0}
 .pse .pt,body.aluno .pse .pt{display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:8px 4px 10px;min-height:86px;border-radius:14px;border:2px solid var(--bd,#3a2519);background:var(--in,#140d0a);color:var(--tx,#f4f0fb);cursor:pointer;position:relative}
-.pse .pt img{width:100%;max-height:64px;object-fit:contain;border-radius:8px}.pse .pt b{font-size:22px;line-height:1}.pse .pt span{font-size:10.5px;line-height:1.15;text-align:center;color:var(--mu,#c9b8ad)}
+.pse .pt .em{font-style:normal;font-size:34px;line-height:1.1}.pse .pt b{font-size:22px;line-height:1}.pse .pt span{font-size:10.5px;line-height:1.15;text-align:center;color:var(--mu,#c9b8ad)}
 .pse .pt::after{content:"";position:absolute;left:8px;right:8px;bottom:4px;height:4px;border-radius:3px;background:var(--h)}
 .pse .pt.on{border-color:var(--ac,#cd7f5a);background:rgba(205,127,90,.2)}.pse .pt.on::before{content:"✓";position:absolute;top:3px;right:6px;color:var(--ac,#cd7f5a);font-weight:700}
 .pse .pst{min-height:22px;font-weight:600}.pse .pst.w{color:#ff9d8a}
@@ -24,7 +25,7 @@ st.textContent=`.pse .pg{display:grid;grid-template-columns:repeat(auto-fill,min
 document.head.appendChild(st);
 
 function tiles(k,sel){const sc=SC[k];let o='';for(let n=0;n<=10;n++){const lb=sc.lab[n]||'';
- o+=`<button type="button" class="pt${sel===n?' on':''}" data-n="${n}" style="--h:hsl(${130-13*n} 62% 46%)" aria-label="Nível ${n}${lb?': '+esc(lb):''}"><img src="${sc.img}${n}.png" alt="" loading="lazy" onerror="this.remove()"><b>${n}</b><span>${esc(lb)}</span></button>`}return o}
+ o+=`<button type="button" class="pt${sel===n?' on':''}" data-n="${n}" style="--h:hsl(${130-13*n} 62% 46%)" aria-label="Nível ${n}${lb?': '+esc(lb):''}"><i class="em" aria-hidden="true">${EMO[n]}</i><b>${n}</b><span>${esc(lb)}</span></button>`}return o}
 window.pseHTML=ctx=>{const c=cfg(),sc=SC[c.scale]||SC.omni,v=SEL[ctx];
  return`<div class="pse" data-ctx="${ctx}"><h3>Como foi o esforço${ctx=='ex'?' neste exercício':' do treino'}?</h3><p class="m">${esc(sc.nome)} — ${esc(sc.sub)}. Toque no número que melhor descreve o seu esforço. Você pode trocar antes de confirmar.</p><div class="pg">${tiles(c.scale in SC?c.scale:'omni',v)}</div>
  <p class="pst">${v!=null?'Selecionado: '+v+(desc(c.scale,v)?' — '+esc(desc(c.scale,v)):''):'Nenhuma opção selecionada.'}</p></div>`};
@@ -68,7 +69,7 @@ if(t5){const card=document.createElement('div');card.className='c';card.id='pseC
  const mt=[...t5.querySelectorAll('.c')].find(x=>/Montar o treino/.test(x.textContent));if(mt)t5.insertBefore(card,mt);else t5.appendChild(card);
  const g=id=>document.getElementById(id);
  const paint=()=>{const c=cfg();g('pse_on').checked=c.on;g('pse_sc').value=c.scale;g('pse_md').value=c.mode;
-  g('pse_im').textContent='Ilustrações: para mostrar as imagens oficiais da escala, envie ao GitHub os arquivos '+SC[c.scale].img+'0.png até '+SC[c.scale].img+'10.png (um por nível). Sem elas, o aluno vê os números e as descrições.';
+  g('pse_im').textContent='O aluno vê um emoji, o número e a descrição de cada nível, e toca no que representa o esforço dele.';
   g('pse_h').innerHTML=hist(S.ps||[],40)};
  card.addEventListener('change',e=>{const c=Object.assign({},cfg());if(e.target.id=='pse_on')c.on=e.target.checked;else if(e.target.id=='pse_sc')c.scale=e.target.value;else if(e.target.id=='pse_md')c.mode=e.target.value;else return;S.pse=c;sv();paint()});
  paint();

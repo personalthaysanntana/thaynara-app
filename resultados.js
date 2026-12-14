@@ -54,6 +54,7 @@ function somato(h){if(!h.so)return'';const[en,me,ec]=h.so,mx=Math.max(9,en,me,ec
  const x=ec-en,y=2*me-(en+ec),px=150+Math.max(-8,Math.min(8,x))*16,py=220-(Math.max(-10,Math.min(16,y))+10)*8;
  return`<div class="c"><h3>Somatotipo (Heath-Carter)</h3>${B('Endomorfia',en,'#d98a6c')}${B('Mesomorfia',me,'#cd7f5a')}${B('Ectomorfia',ec,'#8fb3e6')}
  <svg viewBox="0 0 300 230" width="100%" style="max-width:320px;display:block;margin:8px auto"><rect x="22" y="12" width="256" height="208" fill="none" stroke="var(--bd)"/><line x1="150" y1="12" x2="150" y2="220" stroke="var(--bd)"/><line x1="22" y1="140" x2="278" y2="140" stroke="var(--bd)"/><text x="24" y="226" font-size="11" fill="var(--mu)">Endomorfo ←</text><text x="276" y="226" font-size="11" fill="var(--mu)" text-anchor="end">→ Ectomorfo</text><text x="154" y="24" font-size="11" fill="var(--mu)">Mesomorfo ↑</text><circle cx="${px}" cy="${py}" r="7" fill="var(--ac)"/></svg>
+ <p class="m">${window.somDom([en,me,ec])}</p><p class="m" style="font-size:12px">O ponto no gráfico resume os três valores. O biotipo corresponde ao componente de maior valor.</p>
  <details><summary>O que é?</summary><p>${EXP.so}</p></details></div>`}
 window.avalPanel=function(el,goEvo){const H=S.h||[];
  let o='<button class="bk">← Voltar</button><h2>Minha avaliação</h2>';
