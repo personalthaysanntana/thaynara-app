@@ -6,7 +6,7 @@ const PERFIL=['nome','nasc','nasc_d','sexo','tel','end','urn','urp','urt','tsg',
 const ANAM=['ob','med','cro','les','ale','cir','q0','q1','q2','q3','q4','q5','lgpd','ver','ass','sa_ale','sa_cro','sa_acomp','sa_acomp_q','sa_med','sa_obs','parq1','parq2','parq3','parq4','parq5','parq6','parq7','pq_term','pq_ass','pq_data'];
 const pick=(o,ks)=>{const r={};ks.forEach(k=>{if(o&&o[k]!==undefined)r[k]=o[k]});return r};
 const snapOf=k=>k=='perfil'?pick(S.v,PERFIL):Object.assign(pick(S.v,ANAM),S.t!==undefined?{t:S.t}:{});
-const TEST={nome:'🧪 Meu espaço de teste'};
+const VER='v13';
 const ov=document.getElementById('cl');
 const css=`#cl{font-family:system-ui,sans-serif;color:#f3e9e2;overflow-y:auto;padding:20px}
 #cl .bx{width:100%;max-width:360px;text-align:center;margin:auto}#cl h2{color:#cd7f5a;margin:0 0 6px;font-weight:600}#cl p{margin:6px 0;color:#c9b8ad;font-size:14px}
@@ -41,13 +41,12 @@ const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLo
 async function pickUI(inApp){ // área Alunos: ativos / inativos / aguardando acesso, busca e novo aluno
  const[a,b]=await Promise.all([sb.from('profiles').select('id,nome,ativo').eq('role','student').order('nome'),sb.from('prereg').select('email,nome,created_at').is('claimed_at',null).order('nome')]);
  if(a.error){say('<p class="er">Erro ao listar alunos.</p><button id="lo">Sair</button>');$c('lo').onclick=logout;return}
- const stu=a.data||[],pend=b.error?[]:(b.data||[]);let tab='a';
+ const stu=a.data||[],pend=b.error?[]:(b.data||[]);let tab='a',opening=false;
  const nAt=()=>stu.filter(x=>x.ativo!==false).length,nIn=()=>stu.filter(x=>x.ativo===false).length;
- say(`<img src="logo.png" alt="" style="width:100%;max-width:190px;display:block;margin:0 auto 8px"><h2>🔍 Alunos</h2><button id="qnew">＋ Novo aluno</button><div class="tb2" id="qt"></div><input id="qs" type="search" placeholder="Buscar aluno pelo nome…" autocomplete="off"><div id="ql"></div><p class="m" id="qn"></p>${inApp?'<button class="s" id="qx">Voltar ao painel</button>':''}<button class="s" id="lo">Sair da conta</button>`);
+ say(`<img src="logo.png" alt="" style="width:100%;max-width:190px;display:block;margin:0 auto 8px"><h2>${inApp?'🔍 Buscar aluno':'Olá, '+esc(String(me.nome||'').split(' ')[0]||'Thaynara')+' 🧡'}</h2>${inApp?'':'<p>Digite o nome do aluno para abrir o perfil.</p>'}<input id="qs" type="search" placeholder="🔍 Buscar aluno pelo nome…" autocomplete="off" enterkeyhint="search"><div id="ql"></div><p class="m" id="qn"></p><div class="tb2" id="qt"></div><button class="s" id="qnew">＋ Novo aluno</button>${inApp?'<button class="s" id="qx">Voltar ao painel</button>':''}<button class="s" id="lo">Sair da conta</button><p class="m" style="font-size:11px;margin-top:14px">Versão ${VER}</p>`);
  const draw=()=>{const q=norm($c('qs').value).trim();
   $c('qt').innerHTML=[['a','Ativos',nAt()],['i','Inativos',nIn()],['p','Aguardando acesso',pend.length]].map(t=>`<button class="s${tab==t[0]?' on':''}" data-t="${t[0]}">${t[1]} (${t[2]})</button>`).join('');
   let h='';
-  if(tab=='a')h+='<button class="s" data-id="'+me.id+'">'+(inApp&&me.id==sid?'✓ ':'')+esc(TEST.nome)+'</button>';
   if(q){
    if(tab=='p')h+=pend.filter(x=>norm(x.nome).includes(q)||norm(x.email).includes(q)).map(x=>`<div class="rw"><span>${esc(x.nome)}<small>${esc(x.email)} · aguardando criar a conta</small></span><button class="s t" data-rm="${esc(x.email)}">Remover</button></div>`).join('');
    else h+=stu.filter(x=>(tab=='i')==(x.ativo===false)&&norm(x.nome).includes(q)).map(x=>`<div class="rw"><button class="s o" data-id="${x.id}">${inApp&&x.id==sid?'✓ ':''}${esc(x.nome||'Sem nome')}</button><button class="s t" data-tg="${x.id}">${x.ativo===false?'Reativar':'Inativar'}</button></div>`).join('')}
@@ -55,7 +54,9 @@ async function pickUI(inApp){ // área Alunos: ativos / inativos / aguardando ac
   const tot=tab=='p'?pend.length:tab=='i'?nIn():nAt(),found=$c('ql').querySelectorAll('.rw').length;
   $c('qn').textContent=!q?(tot?'Digite o nome do aluno para buscar. Os nomes só aparecem na pesquisa.':(tab=='a'&&!stu.length&&!pend.length?'Nenhum aluno cadastrado ainda. Use “Novo aluno” ou peça para criarem a conta pelo link do app.':'Nenhum aluno nesta lista.')):(found?'':'Nenhum aluno encontrado.');
   $c('qt').querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{tab=x.dataset.t;draw()});
-  ov.querySelectorAll('[data-id]').forEach(x=>x.onclick=async()=>{try{await flush()}catch(e){}ss('cloud_sid',x.dataset.id);ss('cloud_loaded',null);location.reload()});
+  ov.querySelectorAll('[data-id]').forEach(x=>x.onclick=async()=>{if(opening)return;opening=true;const al=stu.find(y=>y.id==x.dataset.id);
+   say('<img src="logo.png" alt="" style="width:100%;max-width:190px;display:block;margin:0 auto 8px"><h2>Abrindo '+esc((al&&al.nome)||'aluno')+'…</h2><p>Carregando os dados.</p>');
+   try{await flush()}catch(e){}ss('cloud_sid',x.dataset.id);ss('cloud_loaded',null);location.reload()});
   ov.querySelectorAll('[data-tg]').forEach(x=>x.onclick=async()=>{const al=stu.find(y=>y.id==x.dataset.tg);if(!al)return;const novo=al.ativo===false;
    if(!novo&&!confirm('Inativar '+(al.nome||'este aluno')+'? Nenhum dado é apagado. O acesso dele fica pausado até você reativar.'))return;
    const{error}=await sb.from('profiles').update({ativo:novo}).eq('id',al.id);
@@ -63,7 +64,7 @@ async function pickUI(inApp){ // área Alunos: ativos / inativos / aguardando ac
   ov.querySelectorAll('[data-rm]').forEach(x=>x.onclick=async()=>{if(!confirm('Remover este pré-cadastro? O aluno ainda poderá criar a conta, mas sem os dados preenchidos.'))return;
    const{error}=await sb.from('prereg').delete().eq('email',x.dataset.rm);if(error){$c('qn').textContent='Não foi possível remover.';return}
    const k=pend.findIndex(y=>y.email==x.dataset.rm);if(k>=0)pend.splice(k,1);draw()})};
- $c('qs').oninput=draw;draw();$c('lo').onclick=logout;$c('qnew').onclick=()=>newStudentUI(inApp);
+ $c('qs').oninput=draw;$c('qs').onkeydown=e=>{if(e.key=='Enter'){const f=ov.querySelectorAll('#ql [data-id]');if(f.length==1)f[0].click();else $c('qs').blur()}};draw();$c('lo').onclick=logout;$c('qnew').onclick=()=>newStudentUI(inApp);
  if(inApp)$c('qx').onclick=()=>{ov.style.display='none';ov.innerHTML=''};else $c('qs').focus()}
 const parseBR=t=>{const m=String(t||'').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);if(!m)return null;const d=new Date(m[3]+'-'+m[2]+'-'+m[1]+'T12:00');
  if(isNaN(d)||d.getDate()!=+m[1]||d>new Date()||+m[3]<1900)return null;return m[3]+'-'+m[2]+'-'+m[1]};
@@ -161,7 +162,7 @@ async function logout(){try{await flush()}catch(e){}await sb.auth.signOut();try{
 
 async function bar(){
  const b=document.createElement('div');b.id='cbar';
- if(role=='professional'){let nm=TEST.nome;if(sid!=me.id){const{data}=await sb.from('profiles').select('nome').eq('id',sid).maybeSingle();nm=(data&&data.nome)||S.v.nome||'Aluno'}
+ if(role=='professional'){let nm='Aluno';{const{data}=await sb.from('profiles').select('nome').eq('id',sid).maybeSingle();nm=(data&&data.nome)||S.v.nome||'Aluno'}
   b.innerHTML=`<button id="cfind">🔍 Alunos</button><span id="cnm">${esc(nm)}</span><small id="cst"></small><button id="cout">Sair</button>`;
   const tb=document.getElementById('tb');if(tb&&!document.getElementById('tbs'))tb.insertAdjacentHTML('afterbegin','<button id="tbs">🔍 Alunos</button>')}
  else b.innerHTML=`<span>Olá, ${esc(me.nome||'aluno')}</span><small id="cst"></small><button id="cout">Sair</button>`;
@@ -176,7 +177,7 @@ async function start(){
   if(error||!p)throw new Error(error?error.message:'perfil não encontrado');
   me=p;role=p.role;
   if(role=='student'&&p.ativo===false){say('<img src="logo.png" alt="" style="width:100%;max-width:190px;display:block;margin:0 auto 8px"><h2>Acesso pausado</h2><p>Seu acesso está pausado no momento. Fale com a Thaynara para reativar. Seus dados continuam guardados.</p><button id="lo">Sair</button>');$c('lo').onclick=logout;return}
-  if(role=='professional'){sid=sg('cloud_sid');if(!sid)return pickUI(false)}else sid=p.id;
+  if(role=='professional'){sid=sg('cloud_sid');if(sid==me.id){ss('cloud_sid',null);ss('cloud_loaded',null);sid=null}if(!sid)return pickUI(false)}else sid=p.id;
   if(sg('cloud_loaded')!=sid){say('<p>Carregando seus dados…</p>');await loadFull();ss('cloud_loaded',sid);location.reload();return}
   await loadMaps();window.cloudMe=me;
   let at=true;if(role=='professional'&&sid!=me.id){const{data:ap}=await sb.from('profiles').select('ativo').eq('id',sid).maybeSingle();at=!(ap&&ap.ativo===false)}

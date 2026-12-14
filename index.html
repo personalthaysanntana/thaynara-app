@@ -7,7 +7,10 @@
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Thaynara PT">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -132,7 +135,7 @@ $('#tb').onclick=e=>{const i=e.target.dataset.i;if(i==null)return;document.query
 // persistência
 document.querySelectorAll('input,select,textarea').forEach(el=>{if(!el.id)return;const v=S.v[el.id];if(v!=null){el.type=='checkbox'?el.checked=v:el.value=v}el.addEventListener('input',()=>{S.v[el.id]=el.type=='checkbox'?el.checked:el.value;if(el.id=='ver'){S.t=el.checked?new Date().toLocaleString('pt-BR'):'';st()}if(el.id[0]=='c'&&el.id.length>2&&el.id!='cro'&&el.id!='cir')cfg();calc();sv()})});
 const st=()=>$('#stamp').textContent=S.t&&$('#ver').checked?'Termo aceito em '+S.t:'';
-let R={};const f1=(x,d=1)=>x.toFixed(d);
+let R={};const f1=(x,d=1)=>x.toFixed(d).replace('.',',');
 function age(){const b=$('#nasc').value,d=$('#dav').value;if(!b||!d)return null;const B=new Date(b+'T12:00'),D=new Date(d+'T12:00');let a=D.getFullYear()-B.getFullYear();if(D.getMonth()<B.getMonth()||(D.getMonth()==B.getMonth()&&D.getDate()<B.getDate()))a--;return a<0?null:a}
 function calc(){const a=age(),m=n('mc'),h=n('est'),sx=$('#sexo').value;R={};
 $('#idade').textContent=a??'—';const imc=m&&h?m/(h/100)**2:null;R.imc=imc;$('#imc').textContent=imc?f1(imc):'—';
@@ -296,5 +299,5 @@ let h;try{h=await hx(v)}catch(e){$('#pe').textContent='Não foi possível valida
 if(has){if(h!=has){$('#pe').textContent='PIN incorreto.';return}}else{try{localStorage.setItem('ts_pin',h)}catch(e){}}
 try{sessionStorage.setItem('pro','1')}catch(e){}RO=false;d.remove();applyMode()}}
 phr();applyMode();
-</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="dados.js?v=4"></script><script src="aluno.js?v=3"></script><script src="cloud.js?v=7"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="dados.js?v=4"></script><script src="cadastro.js?v=1"></script><script src="treino.js?v=1"></script><script src="pse.js?v=1"></script><script src="resultados.js?v=2"></script><script src="pdf.js?v=1"></script><script src="pwa.js?v=1"></script><script src="aluno.js?v=5"></script><script src="cloud.js?v=13"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 </body></html>

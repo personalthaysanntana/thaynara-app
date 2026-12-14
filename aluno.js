@@ -57,14 +57,16 @@ function hoje(){const sh=$a('sh'),L1=L0||pickLetter(),w=wk(),m=meta(),p=Math.min
  L0=L1;const t=S.tr[L1],td=today();
  o+=`<div class="c"><h3>Treino de hoje</h3><div class="lt">${a.map(l=>`<button data-l2="${l}" class="${l==L1?'on':''}">Treino ${l}</button>`).join('')}</div><p class="hi">${esc(t.t||'Treino '+L1)}</p></div>`;
  let any=false;
- o+=t.e.map(x=>{const e=S.lib.find(y=>y.id==x.id);if(!e)return'';const m2=String(x.s||'').match(/(\d+)\s*[x×X]\s*(\d+)/),ns=m2?+m2[1]:3,nr=m2?+m2[2]:'',
+ o+=t.e.map((x,xi)=>{const e=S.lib.find(y=>y.id==x.id);if(!e)return'';const m2=String(x.s||'').match(/(\d+)\s*[x×X]\s*(\d+)/),ns=(parseInt(x.se)||(m2?+m2[1]:3)),nr=(x.re!=null&&x.re!==''?x.re:(m2?m2[2]:'')),cad=window.cadText?window.cadText(x):'',
   lastL=S.lg.slice().reverse().find(g=>g.x==x.id),dn=S.lg.find(g=>g.d==td&&g.l==L1&&g.x==x.id);
   if(dn)any=true;
-  return`<div class="xc${dn?' dn':''}" data-x="${esc(x.id)}"><h3>${dn?'✓ ':''}${esc(e.n)}</h3><small>${esc(e.g||'')} · ${esc(x.s||'')}</small>${ok(e.u)?` · <a href="${esc(e.u)}" target="_blank" rel="noopener">▶ ver vídeo</a>`:''}
+  const rep0=String(nr).match(/^\d+$/)?nr:'',prx=parseFloat(String(x.ca||'').replace(',','.'));
+  return`<div class="xc${dn?' dn':''}" data-x="${esc(x.id)}" ${x.de?`data-de="${+x.de}"`:''}><h3>${dn?'✓ ':''}${xi+1}. ${esc(e.n)}</h3>${e.im?`<img class="xi" src="${esc(e.im)}" alt="${esc(e.n)}" loading="lazy" style="width:100%;max-height:260px;object-fit:cover;border-radius:14px;margin:6px 0">`:''}<small>${esc(e.g||'')} · ${x.se||x.re?esc((x.se||ns)+' séries × '+(nr||'?')+' repetições'):esc(x.s||'')}${x.ca?' · carga prescrita '+esc(x.ca)+' kg':''}</small>${ok(e.u)?` · <a href="${esc(e.u)}" target="_blank" rel="noopener">▶ ver vídeo</a>`:''}
+  ${cad?`<p class="hi" style="margin:6px 0"><b>${esc(cad)}</b></p>`:''}${x.de?`<p class="hi" style="margin:4px 0">Descanso entre as séries: <b>${+x.de} segundos</b></p>`:''}${x.ob?`<p class="hi" style="margin:4px 0">💡 ${esc(x.ob)}</p>`:''}
   ${dn?`<p>Feito: <b>${dn.c} kg × ${dn.s}×${dn.r}</b> <button data-undo="${esc(x.id)}">Desfazer</button></p>`:
-  `<div class="xg"><label>Carga (kg)<input data-c inputmode="decimal" value="${lastL?lastL.c:''}"></label><label>Repetições<input data-r inputmode="numeric" value="${nr}"></label></div>
+  `<div class="xg"><label>Carga (kg)<input data-c inputmode="decimal" value="${lastL?lastL.c:(isNaN(prx)?'':prx)}"></label><label>Repetições<input data-r inputmode="numeric" value="${rep0}"></label></div>
   <small>Toque a cada série concluída (inicia o descanso):</small><div class="st2">${Array.from({length:ns},(_,i)=>`<button data-set="${i}">${i+1}</button>`).join('')}</div><button class="p" data-ok="${esc(x.id)}" data-ns="${ns}">Concluir exercício</button>`}</div>`}).join('');
- if(any)o+=`<div class="c"><h3>Finalizar treino</h3><label>Como foi o esforço? (0 a 10)<select id="pse">${Array.from({length:11},(_,i)=>`<option>${i}</option>`).join('')}</select></label><br><button class="p" id="fim">Finalizar treino 💪</button></div>`;
+ if(any){const pc=window.pseCfg?window.pseCfg():{on:false};o+=`<div class="c"><h3>Finalizar treino</h3>${pc.on&&pc.mode=='sessao'&&window.pseHTML?window.pseHTML('sessao'):''}<label>Observações do treino (opcional)<textarea id="tobs" rows="2" placeholder="Como se sentiu, dores, dificuldades…"></textarea></label><br><button class="p" id="fim">Finalizar treino 💪</button></div>`}
  sh.innerHTML=o;sh.querySelector('#cwrap').appendChild(CONT);cont()}
 
 document.addEventListener('click',e=>{
@@ -75,12 +77,18 @@ document.addEventListener('click',e=>{
  if(b.id=='goses'){openSec('t1');return}
  if(b.id=='cad'){sss('cad_skip','');wizard(1);return}
  if(b.dataset.l2){L0=b.dataset.l2;hoje();return}
- if(b.dataset.set!=null){const was=b.classList.contains('on');b.classList.toggle('on');if(!was)startRest(rsec());return}
+ if(b.dataset.set!=null){const was=b.classList.contains('on');b.classList.toggle('on');if(!was){const xc=b.closest('[data-de]');startRest(xc?+xc.dataset.de:rsec())}return}
  if(b.dataset.ok){const card=b.closest('.xc'),id=b.dataset.ok,c=parseFloat(String(card.querySelector('[data-c]').value).replace(',','.')),r=parseInt(card.querySelector('[data-r]').value),
    s=card.querySelectorAll('.st2 button.on').length||+b.dataset.ns;if(!(c>=0)||!(r>0)){card.querySelector('[data-c]').focus();return}
    const d=today();S.lg.push({d,l:L0,x:id,c,s,r,i:null,du:null,de:null,v:c*s*r});S.ck[d]=L0;sv();hoje();return}
  if(b.dataset.undo){const d=today(),i=S.lg.findIndex(g=>g.d==d&&g.l==L0&&g.x==b.dataset.undo);if(i>=0){S.lg.splice(i,1);if(!S.lg.some(g=>g.d==d&&g.l==L0))delete S.ck[d];sv();hoje()}return}
- if(b.id=='fim'){const d=today(),v=+$a('pse').value;S.lg.forEach(g=>{if(g.d==d&&g.l==L0&&g.i==null)g.i=v});S.ck[d]=L0;sv();clearInterval(rest.t);$a('rest').className='';
+ if(b.id=='fim'){const d=today(),pc=window.pseCfg?window.pseCfg():{on:false};let v=null;
+  if(pc.on&&pc.mode=='sessao'&&window.pseSel){v=window.pseSel('sessao');if(v==null){window.pseWarn('sessao');return}}
+  const ob=(($a('tobs')||{}).value||'').trim(),pd=n=>String(n).padStart(2,'0'),tt=new Date();
+  if(v!=null)S.lg.forEach(g=>{if(g.d==d&&g.l==L0&&g.i==null)g.i=v});
+  if(v!=null&&window.pseSave){window.pseSave({tp:'sessao',n:v,l:L0});window.pseReset('sessao')}
+  S.tz=S.tz||[];if(!S.tz.some(z=>z.d==d&&z.l==L0))S.tz.push({d,h:pd(tt.getHours())+':'+pd(tt.getMinutes()),l:L0,n:S.lg.filter(g=>g.d==d&&g.l==L0).length,ob,i:v});
+  S.ck[d]=L0;sv();clearInterval(rest.t);$a('rest').className='';
   hoje();$a('sh').insertAdjacentHTML('afterbegin','<div class="c" style="border-color:#5fbf8a"><b>Treino concluído! 🎉</b><br><small>Ótimo trabalho. Descanse e hidrate-se.</small></div>');scrollTo(0,0)}});
 
 /* Perfil e avaliação */
@@ -96,7 +104,7 @@ function perfil(){const sp=$a('sp'),h=S.h||[],u=h.length?h[h.length-1]:null,rd=r
  sp.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>openSec(b.dataset.op));
  sp.querySelector('#sair').onclick=()=>{const o=$a('cout');o&&o.click()}}
 const sgn=v=>(v>0?'+':'')+f1(v),clsI=i=>i<18.5?'baixo peso':i<25?'eutrófico':i<30?'sobrepeso':i<35?'obesidade I':i<40?'obesidade II':'obesidade III';
-function avalView(){const el=$a('sav'),H=S.h||[];let o='<button class="bk">← Voltar</button><h2>Minha avaliação</h2>';
+function avalView(){const el=$a('sav'),H=S.h||[];if(window.avalPanel){window.avalPanel(el,()=>go('e'));return}let o='<button class="bk">← Voltar</button><h2>Minha avaliação</h2>';
  if(!H.length)o+='<div class="c"><p>Sua avaliação física ainda não foi registrada. Assim que a Thaynara fizer, ela aparece aqui. 💛</p></div>';
  else{const u=H[H.length-1],i0=H[0],T=(l,v)=>`<div><small>${l}</small><b>${v}</b></div>`;
   o+=`<div class="c"><span class="eb">Última avaliação · ${new Date(u.d+'T12:00').toLocaleDateString('pt-BR')}</span><div class="tl2" style="margin-top:8px">${T('Massa',f1(u.m)+' kg')}${T('Estatura',f1(u.h,0)+' cm')}${u.imc?T('IMC',f1(u.imc)+'<small>'+clsI(u.imc)+'</small>'):''}${u.g!=null?T('% de gordura',f1(u.g)+'%'):''}</div></div>`;
