@@ -65,10 +65,12 @@ function res(){const q=nz(document.getElementById('hxq').value).trim(),box=docum
  const L=(window.cloudStudents||[]).filter(x=>nz(x.nome).includes(q)).sort((a,b)=>(b.ativo-a.ativo)||(nz(a.nome).startsWith(q)?0:1)-(nz(b.nome).startsWith(q)?0:1)).slice(0,8);
  box.hidden=false;box.innerHTML=L.length?L.map(x=>'<button type="button" class="hx-it" data-open="'+x.id+'"><span></span>'+(x.ativo?'':'<em>inativo</em>')+'</button>').join(''):'<p class="hx-no">'+(window.cloudStudents?'Nenhum aluno encontrado.':'Carregando alunos…')+'</p>';
  box.querySelectorAll('.hx-it').forEach((b,i)=>b.querySelector('span').textContent=L[i].nome)}
-document.getElementById('hxq').addEventListener('input',res);
+document.getElementById('hxq').addEventListener('input',()=>{if(!window.cloudStudents&&window.cloudReload)window.cloudReload();res()});
+document.getElementById('hxq').addEventListener('focus',()=>{if(!window.cloudStudents&&window.cloudReload)window.cloudReload()});
+window.addEventListener('hstats',()=>{if(document.getElementById('hxq').value.trim())res()});
 document.getElementById('hxq').addEventListener('keydown',e=>{if(e.key=='Enter'){const f=document.querySelectorAll('#hxr .hx-it');if(f.length>=1&&window.cloudOpen){f[0].click()}}});
 t6.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o&&window.cloudOpen){o.disabled=true;o.firstChild.textContent='Abrindo… ';window.cloudOpen(o.dataset.open);return}const b=e.target.closest('button');if(!b)return;
- if(b.id=='hxs'&&window.cloudFind)window.cloudFind();
+ if(b.id=='hxs'&&(window.cloudManage||window.cloudFind))(window.cloudManage||window.cloudFind)();
  else if(b.id=='hxn'&&window.cloudNew)window.cloudNew()});
 // mantém o render original (outros cartões) e redesenha o cabeçalho
 const h0=window.home;
