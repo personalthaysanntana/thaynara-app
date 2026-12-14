@@ -35,6 +35,8 @@ st.textContent=`#t6 .hx{max-width:760px;margin:0 auto;padding:6px 0 24px}
 #t6 .hx-it em{font-style:normal;font-size:12px;color:var(--mu);border:1px solid var(--bd);border-radius:99px;padding:2px 9px}
 #t6 .hx-no{margin:0;padding:15px 18px;color:var(--mu);font-size:14px}
 #t6 .hx-all{display:block;margin:10px auto 0;padding:6px 10px;border:0;background:transparent;color:var(--mu);font-size:13px;text-decoration:underline;cursor:pointer}
+@media(min-width:820px){#t6 .hx-top img{display:none}}
+body.nostu #t6 .hx{max-width:680px;margin:0 auto}body.nostu #t6 .hx-top{flex-direction:column;align-items:center;text-align:center;gap:12px;margin-top:8px}body.nostu #t6 .hx-top img{display:block!important;width:150px}body.nostu #t6 .hx-top h1{text-align:center}
 @media(max-width:520px){#t6 .hx-top{flex-direction:column;align-items:flex-start;gap:10px}#t6 .hx-top img{width:88px}
  #t6 .hx-stats{grid-template-columns:repeat(2,1fr)}#t6 .hx-stats div:nth-child(3){border-left:0}#t6 .hx-stats div:nth-child(n+3){border-top:1px solid var(--bd)}#t6 .hx-stats b{font-size:26px}}`;
 document.head.appendChild(st);
