@@ -9,7 +9,7 @@ const css=`#cl{font-family:system-ui,sans-serif;color:#f3e9e2;display:flex;align
 #cl button{width:100%;margin:6px 0;padding:12px;border-radius:10px;border:0;background:#cd7f5a;color:#000;font-weight:600;font-size:16px;cursor:pointer}
 #cl button.s{background:transparent;color:#cd7f5a;border:1px solid #cd7f5a}#cl .er{color:#ff9d8a;min-height:20px}
 #cbar{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;background:#140d0a;color:#f3e9e2;font:14px system-ui,sans-serif;border-bottom:1px solid #3a2519}
-#cbar select{flex:1;min-width:0;padding:8px;border-radius:8px;background:#000;color:#fff;border:1px solid #5a3a2c}#cbar button{padding:8px 12px;border-radius:8px;border:1px solid #cd7f5a;background:transparent;color:#cd7f5a;cursor:pointer}#cbar small{color:#c9b8ad}`;
+#cbar select{flex:1;min-width:0;padding:8px;border-radius:8px;background:#000;color:#fff;border:1px solid #5a3a2c}#cbar button{padding:8px 12px;border-radius:8px;border:1px solid #cd7f5a;background:transparent;color:#cd7f5a;cursor:pointer}#cbar small{color:#c9b8ad}#cl button{display:block!important}#cbar button{display:inline-block!important}`;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 const say=h=>{ov.style.display='flex';ov.innerHTML='<div class="bx">'+h+'</div>'};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
