@@ -1,0 +1,99 @@
+/* Thaynara Santana Personal Trainer — ligação com o Supabase (login, alunos e sincronização) */
+(function(){
+const URL='https://hakjrgmdwsoscbeztzzs.supabase.co';
+const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhha2pyZ21kd3Nvc2NiZXp0enpzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMTg0NjcsImV4cCI6MjExMjY5NDQ2N30.0IcWM9OFIcDvHJCvpo2IxdSQz_4LwLCvwn-07dAOrUc'; // chave pública (anon): segura no navegador, o acesso é protegido pelas regras do banco
+const ov=document.getElementById('cl');
+const css=`#cl{font-family:system-ui,sans-serif;color:#f3e9e2;display:flex;align-items:center;justify-content:center;padding:20px}
+#cl .bx{width:100%;max-width:360px;text-align:center}#cl h2{color:#cd7f5a;margin:0 0 6px;font-weight:600}#cl p{margin:6px 0;color:#c9b8ad;font-size:14px}
+#cl input{width:100%;box-sizing:border-box;margin:6px 0;padding:12px;border-radius:10px;border:1px solid #5a3a2c;background:#140d0a;color:#fff;font-size:16px}
+#cl button{width:100%;margin:6px 0;padding:12px;border-radius:10px;border:0;background:#cd7f5a;color:#000;font-weight:600;font-size:16px;cursor:pointer}
+#cl button.s{background:transparent;color:#cd7f5a;border:1px solid #cd7f5a}#cl .er{color:#ff9d8a;min-height:20px}
+#cbar{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;background:#140d0a;color:#f3e9e2;font:14px system-ui,sans-serif;border-bottom:1px solid #3a2519}
+#cbar select{flex:1;min-width:0;padding:8px;border-radius:8px;background:#000;color:#fff;border:1px solid #5a3a2c}#cbar button{padding:8px 12px;border-radius:8px;border:1px solid #cd7f5a;background:transparent;color:#cd7f5a;cursor:pointer}#cbar small{color:#c9b8ad}`;
+const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+const say=h=>{ov.style.display='flex';ov.innerHTML='<div class="bx">'+h+'</div>'};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $c=id=>document.getElementById(id);
+let sb,me,role,sid,saving=Promise.resolve(),timer,cl={logs:new Set(),ck:{},ph:{}};
+const ss=(k,v)=>{try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}};
+const sg=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}};
+
+function loginUI(msg){
+ say(`<h2>Thaynara Santana</h2><p>Personal Trainer</p><input id="le" type="email" placeholder="E-mail" autocomplete="email"><input id="lp" type="password" placeholder="Senha (mínimo 6 caracteres)" autocomplete="current-password"><input id="ln" placeholder="Seu nome (só para criar conta)" autocomplete="name"><p class="er" id="lm">${esc(msg||'')}</p><button id="lin">Entrar</button><button class="s" id="lup">Criar conta de aluno</button>`);
+ const m=t=>$c('lm').textContent=t,val=()=>[$c('le').value.trim(),$c('lp').value];
+ $c('lin').onclick=async()=>{const[e,p]=val();if(!e||!p)return m('Informe e-mail e senha.');m('Entrando…');
+  const{error}=await sb.auth.signInWithPassword({email:e,password:p});if(error)return m('E-mail ou senha incorretos.');start()};
+ $c('lup').onclick=async()=>{const[e,p]=val(),n=$c('ln').value.trim();if(!e||p.length<6||!n)return m('Preencha nome, e-mail e uma senha de 6+ caracteres.');m('Criando…');
+  const{data,error}=await sb.auth.signUp({email:e,password:p,options:{data:{nome:n}}});if(error)return m('Não foi possível criar: '+error.message);
+  if(!data.session)return m('Conta criada. Confirme o e-mail que enviamos e depois toque em Entrar.');start()}}
+
+async function pickUI(){
+ const{data,error}=await sb.from('profiles').select('id,nome').eq('role','student').order('nome');
+ if(error)return say('<p class="er">Erro ao listar alunos.</p><button id="lo">Sair</button>'),$c('lo').onclick=logout;
+ say(`<h2>Escolha o aluno</h2>${data.length?data.map(a=>`<button class="s" data-id="${a.id}">${esc(a.nome||'Sem nome')}</button>`).join(''):'<p>Nenhum aluno cadastrado ainda. Peça para os alunos criarem a conta pelo link do app.</p>'}<button id="lo">Sair</button>`);
+ ov.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{ss('cloud_sid',b.dataset.id);ss('cloud_loaded',null);location.reload()});
+ $c('lo').onclick=logout}
+
+async function loadFull(){ // 1ª fase: baixa tudo do aluno e grava onde o app já lê (então recarrega)
+ const[r,e]=await Promise.all([sb.from('records').select('data').eq('student_id',sid).maybeSingle(),sb.from('entries').select('id,kind,data,created_at').eq('student_id',sid).order('created_at')]);
+ if(r.error||e.error)throw new Error((r.error||e.error).message);
+ const S0=Object.assign({},r.data&&r.data.data||{}),ck={},lg=[],ph=[];
+ for(const x of e.data){if(x.kind=='checkin')ck[x.data.d]=x.data.l;else if(x.kind=='log')lg.push(Object.assign({},x.data,{_k:x.id}));else if(x.kind=='photo')ph.push(x.data)}
+ S0.ck=ck;S0.lg=lg;
+ localStorage.setItem('ts',JSON.stringify(S0));localStorage.setItem('ts_ph',JSON.stringify(ph))}
+
+async function loadMaps(){ // 2ª fase: só os identificadores, para saber o que já existe na nuvem
+ const{data,error}=await sb.from('entries').select('id,kind,d:data->>d,l:data->>l,pid:data->>id').eq('student_id',sid);
+ if(error)throw new Error(error.message);cl={logs:new Set(),ck:{},ph:{}};
+ for(const x of data){if(x.kind=='log')cl.logs.add(x.id);else if(x.kind=='checkin')cl.ck[x.d]={id:x.id,l:x.l};else if(x.kind=='photo')cl.ph[x.pid]=x.id}}
+
+async function sync(){
+ const T=sb.from('entries');
+ if(role=='professional'){const{ck,lg,...rest}=S;const{error}=await sb.from('records').upsert({student_id:sid,data:rest,updated_at:new Date().toISOString()});if(error)throw error}
+ // registros de execução
+ const keep=new Set(S.lg.filter(x=>x._k).map(x=>x._k)),gone=[...cl.logs].filter(i=>!keep.has(i));
+ if(gone.length){const{error}=await T.delete().in('id',gone);if(error)throw error;gone.forEach(i=>cl.logs.delete(i))}
+ const nw=S.lg.filter(x=>!x._k);
+ if(nw.length){const{data,error}=await T.insert(nw.map(x=>({student_id:sid,kind:'log',data:x}))).select('id');if(error)throw error;data.forEach((d,i)=>{nw[i]._k=d.id;cl.logs.add(d.id)});localStorage.setItem('ts',JSON.stringify(S))}
+ // dias de treino marcados
+ const dels=Object.keys(cl.ck).filter(d=>S.ck[d]!==cl.ck[d].l);
+ if(dels.length){const{error}=await T.delete().in('id',dels.map(d=>cl.ck[d].id));if(error)throw error;dels.forEach(d=>delete cl.ck[d])}
+ const ad=Object.keys(S.ck).filter(d=>!cl.ck[d]);
+ if(ad.length){const{data,error}=await T.insert(ad.map(d=>({student_id:sid,kind:'checkin',data:{d,l:S.ck[d]}}))).select('id');if(error)throw error;data.forEach((x,i)=>cl.ck[ad[i]]={id:x.id,l:S.ck[ad[i]]})}
+ // fotos
+ const pids=new Set(PH.map(p=>p.id)),pg=Object.keys(cl.ph).filter(i=>!pids.has(i));
+ if(pg.length){const{error}=await T.delete().in('id',pg.map(i=>cl.ph[i]));if(error)throw error;pg.forEach(i=>delete cl.ph[i])}
+ const pn=PH.filter(p=>!cl.ph[p.id]);
+ for(const p of pn){const{data,error}=await T.insert({student_id:sid,kind:'photo',data:p}).select('id');if(error)throw error;cl.ph[p.id]=data[0].id}}
+
+const note=t=>{const n=$c('cst');if(n)n.textContent=t};
+function queue(){saving=saving.then(async()=>{note('Salvando…');try{await sync();note('Salvo ✓')}catch(e){console.error(e);note('Erro ao salvar: sem conexão ou sem permissão')}})}
+window.cloudSave=window.cloudPhotos=()=>{clearTimeout(timer);note('Salvando…');timer=setTimeout(queue,700)};
+async function flush(){clearTimeout(timer);queue();await saving}
+async function logout(){try{await flush()}catch(e){}await sb.auth.signOut();try{localStorage.removeItem('ts');localStorage.removeItem('ts_ph')}catch(e){}ss('cloud_sid',null);ss('cloud_loaded',null);location.reload()}
+
+async function bar(){
+ const b=document.createElement('div');b.id='cbar';
+ if(role=='professional'){const{data}=await sb.from('profiles').select('id,nome').eq('role','student').order('nome');
+  b.innerHTML=`<select id="csel">${(data||[]).map(a=>`<option value="${a.id}"${a.id==sid?' selected':''}>${esc(a.nome||'Sem nome')}</option>`).join('')}</select><small id="cst"></small><button id="cout">Sair</button>`}
+ else b.innerHTML=`<span>Olá, ${esc(me.nome||'aluno')}</span><small id="cst"></small><button id="cout">Sair</button>`;
+ document.body.insertBefore(b,document.body.firstChild);
+ $c('cout').onclick=logout;
+ const s=$c('csel');if(s)s.onchange=async()=>{await flush();ss('cloud_sid',s.value);ss('cloud_loaded',null);location.reload()}}
+
+async function start(){
+ try{
+  const{data:{session}}=await sb.auth.getSession();if(!session)return loginUI();
+  const{data:p,error}=await sb.from('profiles').select('id,nome,role').eq('id',session.user.id).maybeSingle();
+  if(error||!p)throw new Error(error?error.message:'perfil não encontrado');
+  me=p;role=p.role;
+  if(role=='professional'){sid=sg('cloud_sid');if(!sid)return pickUI()}else sid=p.id;
+  if(sg('cloud_loaded')!=sid){say('<p>Carregando seus dados…</p>');await loadFull();ss('cloud_loaded',sid);location.reload();return}
+  await loadMaps();
+  if(role=='professional'){RO=false;applyMode()}else{RO=true;applyMode()}
+  await bar();ov.style.display='none';ov.innerHTML=''
+ }catch(e){console.error(e);say(`<p class="er">Erro ao conectar: ${esc(e.message)}</p><button id="rt">Tentar de novo</button><button class="s" id="lo2">Sair</button>`);$c('rt').onclick=()=>location.reload();$c('lo2').onclick=logout}}
+
+try{sb=supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true}});start()}
+catch(e){say('<p class="er">Sem conexão. Verifique a internet e tente de novo.</p><button onclick="location.reload()">Tentar de novo</button>')}
+})();
