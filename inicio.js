@@ -3,7 +3,7 @@
 (function(){
 const t6=document.getElementById('t6');if(!t6)return;
 const st=document.createElement('style');
-st.textContent=`#t6 .hx{max-width:760px;margin:0 auto;padding:6px 0 24px}
+st.textContent=`.lp{vertical-align:-.14em;flex:none}#t6 .hx{max-width:760px;margin:0 auto;padding:6px 0 24px}
 #t6 .hx-top{display:flex;align-items:center;gap:18px;margin:8px 0 22px}
 #t6 .hx-top img{width:104px;height:auto;flex:none}
 #t6 .hx-date{margin:0 0 4px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
@@ -11,7 +11,7 @@ st.textContent=`#t6 .hx{max-width:760px;margin:0 auto;padding:6px 0 24px}
 #t6 .hx-top h1 span{color:var(--ac)}
 #t6 .hx-search{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:16px 20px;margin:0;border-radius:999px;border:1px solid rgba(205,127,90,.55);background:rgba(205,127,90,.07);color:var(--mu);font-size:16px;text-align:left;cursor:pointer;transition:background .2s,border-color .2s}
 #t6 .hx-search:focus-within,#t6 .hx-search:hover{background:rgba(205,127,90,.14);border-color:var(--ac);outline:none}
-#t6 .hx-search i{font-style:normal;font-size:18px;opacity:.9}
+#t6 .hx-search i{font-style:normal;font-size:19px;color:var(--ac,#cd7f5a);display:flex;align-items:center}
 #t6 .hx-stats{display:grid;grid-template-columns:repeat(4,1fr);margin:22px 0 4px;border:1px solid var(--bd);border-radius:18px;background:rgba(255,255,255,.025);overflow:hidden}
 #t6 .hx-stats div{padding:16px 10px 14px;text-align:center;border-left:1px solid var(--bd)}#t6 .hx-stats div:first-child{border-left:0}
 #t6 .hx-stats b{display:block;font-size:30px;font-weight:300;color:var(--tx);line-height:1.1;font-variant-numeric:tabular-nums}
@@ -43,7 +43,7 @@ document.head.appendChild(st);
 // estrutura nova (o #hs antigo fica oculto para não quebrar o código que o preenche)
 const hs0=document.getElementById('hs');
 t6.innerHTML=`<div class="hx"><div class="hx-top"><img src="logo.png" alt="Thaynara Santana Personal Trainer"><div><p class="hx-date" id="hxd"></p><h1 id="hxg"></h1><p class="hx-fr" id="hxf"></p></div></div>
-<div class="hx-find"><div class="hx-search"><i>🔍</i><input id="hxq" type="search" placeholder="Buscar aluno pelo nome" autocomplete="off" autocapitalize="words" aria-label="Buscar aluno pelo nome"></div><div class="hx-res" id="hxr" hidden></div><button class="hx-all" id="hxs" type="button">Gerenciar alunos (inativos e aguardando acesso)</button></div>
+<div class="hx-find"><div class="hx-search"><i><svg class="lp" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2 20 20"/></svg></i><input id="hxq" type="search" placeholder="Buscar aluno pelo nome" autocomplete="off" autocapitalize="words" aria-label="Buscar aluno pelo nome"></div><div class="hx-res" id="hxr" hidden></div><button class="hx-all" id="hxs" type="button">Gerenciar alunos (inativos e aguardando acesso)</button></div>
 <div class="hx-stats" id="hxst"><div id="hxa"><b>—</b><small>Alunos ativos</small></div><div id="hxp"><b>—</b><small>Aguardando acesso</small></div><div id="hxb"><b>—</b><small>Aniversários<br>em 14 dias</small></div><div id="hxl"><b>—</b><small>Alertas<br>de saúde</small></div></div>
 <p class="hx-sec" id="hxsa" hidden>Atenção</p><div id="hal"></div><div id="bd"></div>
 <div class="hx-acts"><button id="hxn" type="button"><b>＋</b>Novo aluno</button></div></div>`;
