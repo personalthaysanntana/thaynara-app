@@ -41,7 +41,7 @@ st.textContent=`.lp{vertical-align:-.14em;flex:none}#t6 .hx{max-width:760px;marg
 #t6 .hx-no{margin:0;padding:15px 18px;color:var(--mu);font-size:14px}
 #t6 .hx-all{display:block;margin:10px auto 0;padding:6px 10px;border:0;background:transparent;color:var(--mu);font-size:13px;text-decoration:underline;cursor:pointer}
 #t6 .hx-fr{margin:8px 0 0;font-size:13px;line-height:1.4;color:var(--mu,#c9b8ad);font-style:italic;max-width:520px}
-@media(max-width:520px){
+@media(max-width:520px){#t6 .hx-top h1{font-size:19px}#t6 .hx-date{font-size:13px}#t6 .hx-top img{max-width:38%}
  #t6 .hx-stats{grid-template-columns:repeat(2,1fr)}#t6 .hx-stats div:nth-child(3){border-left:0}#t6 .hx-stats div:nth-child(n+3){border-top:1px solid var(--bd)}#t6 .hx-stats b{font-size:26px}}`;
 document.head.appendChild(st);
 
