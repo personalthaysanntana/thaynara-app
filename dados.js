@@ -6,7 +6,7 @@ st.textContent=`main>.c:first-child{display:none}
 .wl{text-align:center;padding:8px 0 4px}.wl img{display:block;width:min(300px,82%);margin:0 auto 10px}
 .wl h1{font-size:clamp(24px,5vw,34px);margin:6px 0 4px}.wl p{margin:2px 0;color:var(--mu)}
 #t6 .st .c{background:rgba(255,255,255,.04)}#t6 .st b{font-size:30px;color:var(--ac)}
-.bdc{border-color:var(--ac)}.bdc p{margin:6px 0}.bdh{font-size:16px}`;
+.hm #cnm{display:none}.bdc{border-color:var(--ac)}.bdc p{margin:6px 0}.bdh{font-size:16px}`;
 document.head.appendChild(st);
 const first=n=>String(n||'').trim().split(/\s+/)[0],pad=n=>String(n).padStart(2,'0');
 
@@ -51,24 +51,29 @@ if(hero)hero.outerHTML='<div class="wl"><img src="logo.png" alt="Thaynara Santan
 const qg=document.querySelector('#t6 .qa .g');if(qg){qg.insertAdjacentHTML('afterbegin','<button id="qf">🔍 Buscar aluno</button>');qg.insertAdjacentHTML('beforeend','<button data-go="7">Dados pessoais</button>')}
 function greet(){const me=window.cloudMe,nm=first(me&&me.nome),d=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
  document.getElementById('wh').textContent=nm?'Bem-vinda, '+nm+' 🧡':'Bem-vinda 🧡';
- document.getElementById('wd').textContent=d.charAt(0).toUpperCase()+d.slice(1)+(S.v.nome?' · Aluno: '+S.v.nome:'')}
+ document.getElementById('wd').textContent=d.charAt(0).toUpperCase()+d.slice(1)}
 
 /* 3) aniversariantes */
+let bdShow=false;
 function bd(){const el=document.getElementById('bd');if(!el)return;const L=window.cloudBdays||[];if(!L.length){el.innerHTML='';return}
- const hj=L.filter(x=>x.dias==0),pr=L.filter(x=>x.dias>0),canN=('Notification' in window)&&Notification.permission=='default';
+ const hj=L.filter(x=>x.dias==0),pr=L.filter(x=>x.dias>0),canN=('Notification' in window)&&Notification.permission=='default',pl=n=>n==1?'1 aluno':n+' alunos';
  el.innerHTML='<div class="c bdc"><span class="eb">Aniversários</span>'
-  +hj.map(x=>`<p class="bdh">🎂 <b>Hoje</b> é aniversário de <b>${esc(x.nome)}</b> — ${x.idade} anos! Que tal enviar uma mensagem? 🎉</p>`).join('')
-  +pr.map(x=>`<p>🎈 ${esc(x.nome)} — ${pad(x.dia)}/${pad(x.mes)} (${x.dias==1?'amanhã':'em '+x.dias+' dias'}) · ${x.idade} anos</p>`).join('')
+  +(hj.length?`<p class="bdh">🎂 <b>Hoje</b> ${hj.length==1?'é aniversário de':'são aniversários de'} <b>${pl(hj.length)}</b>! Que tal enviar uma mensagem? 🎉</p>`:'')
+  +(pr.length?`<p>🎈 Nos próximos 14 dias: <b>${pl(pr.length)}</b></p>`:'')
+  +'<button id="bdv">'+(bdShow?'Ocultar nomes':'Ver quem')+'</button>'
+  +(bdShow?hj.map(x=>`<p>🎂 ${esc(x.nome)} — hoje · ${x.idade} anos</p>`).join('')+pr.map(x=>`<p>🎈 ${esc(x.nome)} — ${pad(x.dia)}/${pad(x.mes)} (${x.dias==1?'amanhã':'em '+x.dias+' dias'}) · ${x.idade} anos</p>`).join(''):'')
   +(canN?'<button id="nt">🔔 Ativar avisos neste aparelho</button><p class="m">Os avisos aparecem quando você abre o app.</p>':'')+'</div>'}
 function notify(t,b){try{if(!('Notification' in window)||Notification.permission!=='granted')return false;
  if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(r=>r.showNotification(t,{body:b,icon:'icon-192.png'})).catch(()=>{try{new Notification(t,{body:b})}catch(e){}});else new Notification(t,{body:b});return true}catch(e){return false}}
 function bdayNotify(){const L=(window.cloudBdays||[]).filter(x=>x.dias==0);if(!L.length)return;const k=iso(new Date());
  try{if(localStorage.getItem('ts_bn')==k)return}catch(e){}
- if(notify('🎂 Aniversário hoje',L.map(x=>x.nome+' ('+x.idade+' anos)').join(', '))){try{localStorage.setItem('ts_bn',k)}catch(e){}}}
-document.getElementById('t6').addEventListener('click',e=>{if(e.target.id=='qf'&&window.cloudFind)window.cloudFind();if(e.target.id=='nt'&&window.Notification)Notification.requestPermission().then(()=>{bd();bdayNotify()})});
+ if(notify('🎂 Aniversário hoje',L.length==1?'1 aluno faz aniversário hoje. Abra o app para ver.':L.length+' alunos fazem aniversário hoje. Abra o app para ver.')){try{localStorage.setItem('ts_bn',k)}catch(e){}}}
+document.getElementById('t6').addEventListener('click',e=>{if(e.target.id=='qf'&&window.cloudFind)window.cloudFind();if(e.target.id=='bdv'){bdShow=!bdShow;bd()}if(e.target.id=='nt'&&window.Notification)Notification.requestPermission().then(()=>{bd();bdayNotify()})});
 window.addEventListener('bdays',()=>{bd();bdayNotify()});
 
 const home0=window.home;
 window.home=function(){home0();const hs=document.getElementById('hs');if(hs&&hs.children[3])hs.children[3].remove();greet();bd()};
 window.home();
+function hm(){const t=document.getElementById('t6');document.body.classList.toggle('hm',!!t&&!t.hidden)}
+document.getElementById('tb').addEventListener('click',()=>setTimeout(hm,0));hm();
 })();
