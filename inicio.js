@@ -50,7 +50,7 @@ if(hs0){hs0.hidden=true;hs0.style.display='none';t6.appendChild(hs0)}
 
 const first=n=>String(n||'').trim().split(/\s+/)[0];
 function saud(){const h=new Date().getHours();return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}
-function head(){const me=window.cloudMe,nm=first(me&&me.nome)||'Thaynara',d=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+function head(){const me=window.cloudMe,nm=(me&&/\s/.test(String(me.nome||'').trim()))?first(me.nome):'Thaynara',d=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
  document.getElementById('hxd').textContent=d.charAt(0).toUpperCase()+d.slice(1);
  document.getElementById('hxg').innerHTML=saud()+',<br><span></span>';document.querySelector('#hxg span').textContent=nm}
 const set=(id,v)=>{const el=document.getElementById(id);if(!el)return;el.querySelector('b').textContent=v==null?'—':v;el.classList.toggle('on',v>0&&(id=='hxl'||id=='hxb'))};
