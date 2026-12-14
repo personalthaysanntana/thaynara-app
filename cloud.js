@@ -18,9 +18,10 @@ let sb,me,role,sid,saving=Promise.resolve(),timer,cl={logs:new Set(),ck:{},ph:{}
 const ss=(k,v)=>{try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}};
 const sg=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}};
 
-function loginUI(msg){
- say(`<h2>Thaynara Santana</h2><p>Personal Trainer</p><input id="le" type="email" placeholder="E-mail" autocomplete="email"><input id="lp" type="password" placeholder="Senha (mínimo 6 caracteres)" autocomplete="current-password"><input id="ln" placeholder="Seu nome (só para criar conta)" autocomplete="name"><p class="er" id="lm">${esc(msg||'')}</p><button id="lin">Entrar</button><button class="s" id="lup">Criar conta de aluno</button>`);
+function loginUI(msg){document.body.classList.remove('ro');
+ say(`<img src="logo.png" alt="Thaynara Santana Personal Trainer" style="width:100%;max-width:300px;display:block;margin:0 auto 14px"><input id="le" type="email" placeholder="E-mail" autocomplete="email"><input id="lp" type="password" placeholder="Senha (mínimo 6 caracteres)" autocomplete="current-password"><input id="ln" placeholder="Seu nome (só para criar conta)" autocomplete="name"><p class="er" id="lm">${esc(msg||'')}</p><button id="lin">Entrar</button><button class="s" id="lup">Criar conta de aluno</button>`);
  const m=t=>$c('lm').textContent=t,val=()=>[$c('le').value.trim(),$c('lp').value];
+ $c('lp').onkeydown=e=>{if(e.key=='Enter')$c('lin').click()};
  $c('lin').onclick=async()=>{const[e,p]=val();if(!e||!p)return m('Informe e-mail e senha.');m('Entrando…');
   const{error}=await sb.auth.signInWithPassword({email:e,password:p});if(error)return m('E-mail ou senha incorretos.');start()};
  $c('lup').onclick=async()=>{const[e,p]=val(),n=$c('ln').value.trim();if(!e||p.length<6||!n)return m('Preencha nome, e-mail e uma senha de 6+ caracteres.');m('Criando…');
@@ -30,7 +31,7 @@ function loginUI(msg){
 async function pickUI(){
  const{data,error}=await sb.from('profiles').select('id,nome').eq('role','student').order('nome');
  if(error)return say('<p class="er">Erro ao listar alunos.</p><button id="lo">Sair</button>'),$c('lo').onclick=logout;
- say(`<h2>Escolha o aluno</h2>${data.length?data.map(a=>`<button class="s" data-id="${a.id}">${esc(a.nome||'Sem nome')}</button>`).join(''):'<p>Nenhum aluno cadastrado ainda. Peça para os alunos criarem a conta pelo link do app.</p>'}<button id="lo">Sair</button>`);
+ say(`<img src="logo.png" alt="" style="width:100%;max-width:220px;display:block;margin:0 auto 10px"><h2>Escolha o aluno</h2>${data.length?data.map(a=>`<button class="s" data-id="${a.id}">${esc(a.nome||'Sem nome')}</button>`).join(''):'<p>Nenhum aluno cadastrado ainda. Peça para os alunos criarem a conta pelo link do app.</p>'}<button id="lo">Sair</button>`);
  ov.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{ss('cloud_sid',b.dataset.id);ss('cloud_loaded',null);location.reload()});
  $c('lo').onclick=logout}
 

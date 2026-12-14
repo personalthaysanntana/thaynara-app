@@ -296,5 +296,5 @@ let h;try{h=await hx(v)}catch(e){$('#pe').textContent='Não foi possível valida
 if(has){if(h!=has){$('#pe').textContent='PIN incorreto.';return}}else{try{localStorage.setItem('ts_pin',h)}catch(e){}}
 try{sessionStorage.setItem('pro','1')}catch(e){}RO=false;d.remove();applyMode()}}
 phr();applyMode();
-</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="cloud.js"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="cloud.js?v=3"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 </body></html>
