@@ -13,8 +13,9 @@ const css=`#cl{font-family:system-ui,sans-serif;color:#f3e9e2;overflow-y:auto;pa
 #cl input{width:100%;box-sizing:border-box;margin:6px 0;padding:12px;border-radius:10px;border:1px solid #5a3a2c;background:#140d0a;color:#fff;font-size:16px}
 #cl button{width:100%;margin:6px 0;padding:12px;border-radius:10px;border:0;background:#cd7f5a;color:#000;font-weight:600;font-size:16px;cursor:pointer}
 #cl button.s{background:transparent;color:#cd7f5a;border:1px solid #cd7f5a}#cl .er{color:#ff9d8a;min-height:20px}
-#cbar{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;background:#140d0a;color:#f3e9e2;font:14px system-ui,sans-serif;border-bottom:1px solid #3a2519}
+#cbar{position:sticky;top:0;z-index:30;display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;background:#140d0a;color:#f3e9e2;font:14px system-ui,sans-serif;border-bottom:1px solid #3a2519}
 #cbar select{flex:1;min-width:0;padding:8px;border-radius:8px;background:#000;color:#fff;border:1px solid #5a3a2c}#cbar button{padding:8px 12px;border-radius:8px;border:1px solid #cd7f5a;background:transparent;color:#cd7f5a;cursor:pointer}#cbar small{color:#c9b8ad}#cbar #cnm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tb #tbs{order:-1}#cl button{display:block!important}#cbar button{display:inline-block!important}
+body.cb header{top:calc(var(--cbh,52px) + env(safe-area-inset-top,0px))}body.cb::after{top:var(--cbh,52px)}
 #cl select{width:100%;box-sizing:border-box;margin:6px 0;padding:12px;border-radius:10px;border:1px solid #5a3a2c;background:#140d0a;color:#fff;font-size:16px}
 #cl .tb2{display:flex;gap:6px}#cl .tb2 button{width:auto;flex:1;padding:9px 4px;font-size:13px}#cl .tb2 button.on{background:#cd7f5a;color:#000}
 #cl .rw{display:flex;gap:6px;align-items:center}#cl .rw .o{flex:1;text-align:left}#cl .rw .t{width:auto;flex:0 0 auto;font-size:13px;padding:10px}#cl .rw span{flex:1;text-align:left}#cl .rw small{display:block;color:#c9b8ad}#cl .ok{color:#9be3b0}#cl .gr{text-align:left;margin:8px 0 0;font-size:13px;color:#c9b8ad}`;
@@ -93,17 +94,19 @@ function newStudentUI(inApp){ // pré-cadastro: quando o aluno criar a conta com
   if(error)return m.textContent=error.code=='23505'?'Já existe um pré-cadastro com este e-mail.':'Não foi possível salvar: '+error.message;
   say(`<h2>✔ Pré-cadastro salvo</h2><p class="ok">${esc(nome)}</p><p>Peça para o aluno abrir o link do app, tocar em <b>Criar conta de aluno</b> e usar exatamente este e-mail:<br><b>${esc(email)}</b></p><p>Os dados que você preencheu já vão aparecer no cadastro dele. Se ele já tiver criado a conta antes, os dados não se ligam sozinhos.</p><button id="n2">Cadastrar outro</button><button class="s" id="nv2">Voltar à lista</button>`);
   $c('n2').onclick=()=>newStudentUI(inApp);$c('nv2').onclick=()=>pickUI(inApp)}}
+window.cloudUpload=async blob=>{if(role!='professional')throw new Error('sem permissão');const path=(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2))+'.jpg';
+ const{error}=await sb.storage.from('exercicios').upload(path,blob,{contentType:'image/jpeg',cacheControl:'31536000'});if(error)throw error;return sb.storage.from('exercicios').getPublicUrl(path).data.publicUrl};
 window.cloudSetAtivo=async v=>{if(role!='professional'||sid==me.id)return;const{error}=await sb.from('profiles').update({ativo:v}).eq('id',sid);if(error)throw error;window.cloudCtx.ativo=v};
 window.cloudFind=()=>{if(role=='professional')pickUI(true)};
 
 async function loadFull(){ // 1ª fase: baixa tudo do aluno e grava onde o app já lê (então recarrega)
  const[r,e,pf]=await Promise.all([sb.from('records').select('data').eq('student_id',sid).maybeSingle(),sb.from('entries').select('id,kind,data,created_at').eq('student_id',sid).order('created_at'),sb.from('profiles').select('nome').eq('id',sid).maybeSingle()]);
  if(r.error||e.error)throw new Error((r.error||e.error).message);
- const S0=Object.assign({},r.data&&r.data.data||{}),ck={},lg=[],ph=[],ses=[];S0.v=Object.assign({},S0.v||{});
- for(const x of e.data){if(x.kind=='checkin')ck[x.data.d]=x.data.l;else if(x.kind=='log')lg.push(Object.assign({},x.data,{_k:x.id}));else if(x.kind=='photo')ph.push(x.data);else if(x.kind=='sessao')ses.push(Object.assign({},x.data,{_k:x.id}));
+ const S0=Object.assign({},r.data&&r.data.data||{}),ck={},lg=[],ph=[],ses=[],ps=[],tz=[];S0.v=Object.assign({},S0.v||{});
+ for(const x of e.data){if(x.kind=='checkin')ck[x.data.d]=x.data.l;else if(x.kind=='log')lg.push(Object.assign({},x.data,{_k:x.id}));else if(x.kind=='photo')ph.push(x.data);else if(x.kind=='sessao')ses.push(Object.assign({},x.data,{_k:x.id}));else if(x.kind=='pse')ps.push(Object.assign({},x.data,{_k:x.id}));else if(x.kind=='treino')tz.push(Object.assign({},x.data,{_k:x.id}));
   else if(x.kind=='perfil'||x.kind=='anamnese'){const{t,...kv}=x.data;Object.assign(S0.v,kv);if(t!==undefined)S0.t=t}}
  if(!S0.v.nome&&pf&&pf.data&&pf.data.nome&&!(role=='professional'&&sid==me.id))S0.v.nome=pf.data.nome;
- S0.ck=ck;S0.lg=lg;S0.ses=ses;
+ S0.ck=ck;S0.lg=lg;S0.ses=ses;S0.ps=ps;S0.tz=tz;
  localStorage.setItem('ts',JSON.stringify(S0));localStorage.setItem('ts_ph',JSON.stringify(ph))}
 
 async function loadMaps(){ // 2ª fase: só os identificadores, para saber o que já existe na nuvem
@@ -120,7 +123,7 @@ async function loadBdays(){ // aniversariantes: só para a profissional
 
 async function sync(){
  const T=sb.from('entries');
- if(role=='professional'){const{ck,lg,ses:_s,t:_t,...rest}=S;const rv=Object.assign({},rest.v);PERFIL.concat(ANAM).forEach(k=>delete rv[k]);rest.v=rv;const{error}=await sb.from('records').upsert({student_id:sid,data:rest,updated_at:new Date().toISOString()});if(error)throw error}
+ if(role=='professional'){const{ck,lg,ses:_s,ps:_p,tz:_z,t:_t,...rest}=S;const rv=Object.assign({},rest.v);PERFIL.concat(ANAM).forEach(k=>delete rv[k]);rest.v=rv;const{error}=await sb.from('records').upsert({student_id:sid,data:rest,updated_at:new Date().toISOString()});if(error)throw error}
  // registros de execução
  const keep=new Set(S.lg.filter(x=>x._k).map(x=>x._k)),gone=[...cl.logs].filter(i=>!keep.has(i));
  if(gone.length){const{error}=await T.delete().in('id',gone);if(error)throw error;gone.forEach(i=>cl.logs.delete(i))}
@@ -131,6 +134,9 @@ async function sync(){
  if(sg2.length){const{error}=await T.delete().in('id',sg2);if(error)throw error;sg2.forEach(i=>cl.ses.delete(i))}
  const sn=(S.ses||[]).filter(x=>!x._k);
  if(sn.length){const{data,error}=await T.insert(sn.map(x=>({student_id:sid,kind:'sessao',data:x}))).select('id');if(error)throw error;data.forEach((d,i)=>{sn[i]._k=d.id;cl.ses.add(d.id)});localStorage.setItem('ts',JSON.stringify(S))}
+ // PSE e treinos realizados (só se acrescentam; cada item recebe o id da nuvem ao gravar)
+ for(const[nm,kd]of[['ps','pse'],['tz','treino']]){const nv=(S[nm]||[]).filter(x=>!x._k);
+  if(nv.length){const{data,error}=await T.insert(nv.map(x=>({student_id:sid,kind:kd,data:x}))).select('id');if(error)throw error;data.forEach((d,i)=>{nv[i]._k=d.id});localStorage.setItem('ts',JSON.stringify(S))}}
  // dias de treino marcados
  const dels=Object.keys(cl.ck).filter(d=>S.ck[d]!==cl.ck[d].l);
  if(dels.length){const{error}=await T.delete().in('id',dels.map(d=>cl.ck[d].id));if(error)throw error;dels.forEach(d=>delete cl.ck[d])}
@@ -159,7 +165,7 @@ async function bar(){
   b.innerHTML=`<button id="cfind">🔍 Alunos</button><span id="cnm">${esc(nm)}</span><small id="cst"></small><button id="cout">Sair</button>`;
   const tb=document.getElementById('tb');if(tb&&!document.getElementById('tbs'))tb.insertAdjacentHTML('afterbegin','<button id="tbs">🔍 Alunos</button>')}
  else b.innerHTML=`<span>Olá, ${esc(me.nome||'aluno')}</span><small id="cst"></small><button id="cout">Sair</button>`;
- document.body.insertBefore(b,document.body.firstChild);
+ document.body.insertBefore(b,document.body.firstChild);document.body.classList.add('cb');document.documentElement.style.setProperty('--cbh',(b.offsetHeight||52)+'px');
  $c('cout').onclick=logout;
  if(role=='professional'){$c('cfind').onclick=()=>pickUI(true);$c('tbs').onclick=()=>pickUI(true)}}
 
