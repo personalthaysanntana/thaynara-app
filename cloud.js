@@ -2,6 +2,11 @@
 (function(){
 const URL='https://hakjrgmdwsoscbeztzzs.supabase.co';
 const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhha2pyZ21kd3Nvc2NiZXp0enpzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMTg0NjcsImV4cCI6MjExMjY5NDQ2N30.0IcWM9OFIcDvHJCvpo2IxdSQz_4LwLCvwn-07dAOrUc'; // chave pública (anon): segura no navegador, o acesso é protegido pelas regras do banco
+const PERFIL=['nome','nasc','nasc_d','sexo','tel','end','urn','urp','urt','tsg'];
+const ANAM=['ob','med','cro','les','ale','cir','q0','q1','q2','q3','q4','q5','lgpd','ver','ass'];
+const pick=(o,ks)=>{const r={};ks.forEach(k=>{if(o&&o[k]!==undefined)r[k]=o[k]});return r};
+const snapOf=k=>k=='perfil'?pick(S.v,PERFIL):Object.assign(pick(S.v,ANAM),S.t!==undefined?{t:S.t}:{});
+const TEST={nome:'🧪 Meu espaço de teste'};
 const ov=document.getElementById('cl');
 const css=`#cl{font-family:system-ui,sans-serif;color:#f3e9e2;display:flex;align-items:center;justify-content:center;padding:20px}
 #cl .bx{width:100%;max-width:360px;text-align:center}#cl h2{color:#cd7f5a;margin:0 0 6px;font-weight:600}#cl p{margin:6px 0;color:#c9b8ad;font-size:14px}
@@ -31,26 +36,36 @@ function loginUI(msg){document.body.classList.remove('ro');
 async function pickUI(){
  const{data,error}=await sb.from('profiles').select('id,nome').eq('role','student').order('nome');
  if(error)return say('<p class="er">Erro ao listar alunos.</p><button id="lo">Sair</button>'),$c('lo').onclick=logout;
+ data.unshift({id:me.id,nome:TEST.nome});
  say(`<img src="logo.png" alt="" style="width:100%;max-width:220px;display:block;margin:0 auto 10px"><h2>Escolha o aluno</h2>${data.length?data.map(a=>`<button class="s" data-id="${a.id}">${esc(a.nome||'Sem nome')}</button>`).join(''):'<p>Nenhum aluno cadastrado ainda. Peça para os alunos criarem a conta pelo link do app.</p>'}<button id="lo">Sair</button>`);
  ov.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{ss('cloud_sid',b.dataset.id);ss('cloud_loaded',null);location.reload()});
  $c('lo').onclick=logout}
 
 async function loadFull(){ // 1ª fase: baixa tudo do aluno e grava onde o app já lê (então recarrega)
- const[r,e]=await Promise.all([sb.from('records').select('data').eq('student_id',sid).maybeSingle(),sb.from('entries').select('id,kind,data,created_at').eq('student_id',sid).order('created_at')]);
+ const[r,e,pf]=await Promise.all([sb.from('records').select('data').eq('student_id',sid).maybeSingle(),sb.from('entries').select('id,kind,data,created_at').eq('student_id',sid).order('created_at'),sb.from('profiles').select('nome').eq('id',sid).maybeSingle()]);
  if(r.error||e.error)throw new Error((r.error||e.error).message);
- const S0=Object.assign({},r.data&&r.data.data||{}),ck={},lg=[],ph=[];
- for(const x of e.data){if(x.kind=='checkin')ck[x.data.d]=x.data.l;else if(x.kind=='log')lg.push(Object.assign({},x.data,{_k:x.id}));else if(x.kind=='photo')ph.push(x.data)}
+ const S0=Object.assign({},r.data&&r.data.data||{}),ck={},lg=[],ph=[];S0.v=Object.assign({},S0.v||{});
+ for(const x of e.data){if(x.kind=='checkin')ck[x.data.d]=x.data.l;else if(x.kind=='log')lg.push(Object.assign({},x.data,{_k:x.id}));else if(x.kind=='photo')ph.push(x.data);
+  else if(x.kind=='perfil'||x.kind=='anamnese'){const{t,...kv}=x.data;Object.assign(S0.v,kv);if(t!==undefined)S0.t=t}}
+ if(!S0.v.nome&&pf&&pf.data&&pf.data.nome&&!(role=='professional'&&sid==me.id))S0.v.nome=pf.data.nome;
  S0.ck=ck;S0.lg=lg;
  localStorage.setItem('ts',JSON.stringify(S0));localStorage.setItem('ts_ph',JSON.stringify(ph))}
 
 async function loadMaps(){ // 2ª fase: só os identificadores, para saber o que já existe na nuvem
- const{data,error}=await sb.from('entries').select('id,kind,d:data->>d,l:data->>l,pid:data->>id').eq('student_id',sid);
- if(error)throw new Error(error.message);cl={logs:new Set(),ck:{},ph:{}};
- for(const x of data){if(x.kind=='log')cl.logs.add(x.id);else if(x.kind=='checkin')cl.ck[x.d]={id:x.id,l:x.l};else if(x.kind=='photo')cl.ph[x.pid]=x.id}}
+ const{data,error}=await sb.from('entries').select('id,kind,created_at,d:data->>d,l:data->>l,pid:data->>id').eq('student_id',sid).order('created_at');
+ if(error)throw new Error(error.message);cl={logs:new Set(),ck:{},ph:{},pa:{perfil:[],anamnese:[]},js:{perfil:JSON.stringify(snapOf('perfil')),anamnese:JSON.stringify(snapOf('anamnese'))}};
+ for(const x of data){if(x.kind=='log')cl.logs.add(x.id);else if(x.kind=='checkin')cl.ck[x.d]={id:x.id,l:x.l};else if(x.kind=='photo')cl.ph[x.pid]=x.id;else if(x.kind=='perfil'||x.kind=='anamnese')cl.pa[x.kind].push(x.id)}}
+
+async function loadBdays(){ // aniversariantes: só para a profissional
+ try{const{data,error}=await sb.from('entries').select('student_id,created_at,nasc:data->>nasc,nome:data->>nome').eq('kind','perfil').order('created_at');if(error)return;
+  const m={};data.forEach(x=>{if(x.student_id!=me.id)m[x.student_id]=x});const h=new Date();h.setHours(0,0,0,0);const out=[];
+  Object.values(m).forEach(x=>{if(!x.nasc)return;const[y,mo,d]=x.nasc.split('-').map(Number);if(!y||!mo||!d)return;let n=new Date(h.getFullYear(),mo-1,d);if(n<h)n=new Date(h.getFullYear()+1,mo-1,d);
+   const dias=Math.round((n-h)/864e5);if(dias<=14)out.push({nome:x.nome||'Aluno',dia:d,mes:mo,dias,idade:n.getFullYear()-y})});
+  out.sort((a,b)=>a.dias-b.dias);window.cloudBdays=out;window.dispatchEvent(new Event('bdays'))}catch(e){}}
 
 async function sync(){
  const T=sb.from('entries');
- if(role=='professional'){const{ck,lg,...rest}=S;const{error}=await sb.from('records').upsert({student_id:sid,data:rest,updated_at:new Date().toISOString()});if(error)throw error}
+ if(role=='professional'){const{ck,lg,t:_t,...rest}=S;const rv=Object.assign({},rest.v);PERFIL.concat(ANAM).forEach(k=>delete rv[k]);rest.v=rv;const{error}=await sb.from('records').upsert({student_id:sid,data:rest,updated_at:new Date().toISOString()});if(error)throw error}
  // registros de execução
  const keep=new Set(S.lg.filter(x=>x._k).map(x=>x._k)),gone=[...cl.logs].filter(i=>!keep.has(i));
  if(gone.length){const{error}=await T.delete().in('id',gone);if(error)throw error;gone.forEach(i=>cl.logs.delete(i))}
@@ -65,7 +80,12 @@ async function sync(){
  const pids=new Set(PH.map(p=>p.id)),pg=Object.keys(cl.ph).filter(i=>!pids.has(i));
  if(pg.length){const{error}=await T.delete().in('id',pg.map(i=>cl.ph[i]));if(error)throw error;pg.forEach(i=>delete cl.ph[i])}
  const pn=PH.filter(p=>!cl.ph[p.id]);
- for(const p of pn){const{data,error}=await T.insert({student_id:sid,kind:'photo',data:p}).select('id');if(error)throw error;cl.ph[p.id]=data[0].id}}
+ for(const p of pn){const{data,error}=await T.insert({student_id:sid,kind:'photo',data:p}).select('id');if(error)throw error;cl.ph[p.id]=data[0].id}
+ // dados pessoais e anamnese (um registro atual por aluno; o antigo só é apagado depois de gravar o novo)
+ for(const kind of['perfil','anamnese']){const d=snapOf(kind),js=JSON.stringify(d);if(js===cl.js[kind]||js==='{}')continue;
+  const{data,error}=await T.insert({student_id:sid,kind,data:d}).select('id');if(error)throw error;
+  const old=cl.pa[kind]||[];if(old.length){const r2=await T.delete().in('id',old);if(r2.error)throw r2.error}
+  cl.pa[kind]=[data[0].id];cl.js[kind]=js}}
 
 const note=t=>{const n=$c('cst');if(n)n.textContent=t};
 function queue(){saving=saving.then(async()=>{note('Salvando…');try{await sync();note('Salvo ✓')}catch(e){console.error(e);note('Erro ao salvar: sem conexão ou sem permissão')}})}
@@ -76,7 +96,7 @@ async function logout(){try{await flush()}catch(e){}await sb.auth.signOut();try{
 async function bar(){
  const b=document.createElement('div');b.id='cbar';
  if(role=='professional'){const{data}=await sb.from('profiles').select('id,nome').eq('role','student').order('nome');
-  b.innerHTML=`<select id="csel">${(data||[]).map(a=>`<option value="${a.id}"${a.id==sid?' selected':''}>${esc(a.nome||'Sem nome')}</option>`).join('')}</select><small id="cst"></small><button id="cout">Sair</button>`}
+  b.innerHTML=`<select id="csel">${[{id:me.id,nome:TEST.nome}].concat(data||[]).map(a=>`<option value="${a.id}"${a.id==sid?' selected':''}>${esc(a.nome||'Sem nome')}</option>`).join('')}</select><small id="cst"></small><button id="cout">Sair</button>`}
  else b.innerHTML=`<span>Olá, ${esc(me.nome||'aluno')}</span><small id="cst"></small><button id="cout">Sair</button>`;
  document.body.insertBefore(b,document.body.firstChild);
  $c('cout').onclick=logout;
@@ -90,9 +110,9 @@ async function start(){
   me=p;role=p.role;
   if(role=='professional'){sid=sg('cloud_sid');if(!sid)return pickUI()}else sid=p.id;
   if(sg('cloud_loaded')!=sid){say('<p>Carregando seus dados…</p>');await loadFull();ss('cloud_loaded',sid);location.reload();return}
-  await loadMaps();
-  if(role=='professional'){RO=false;applyMode()}else{RO=true;applyMode()}
-  await bar();ov.style.display='none';ov.innerHTML=''
+  await loadMaps();window.cloudMe=me;
+  if(role=='professional'){RO=false;applyMode();if(window.home)window.home()}else{RO=true;applyMode();if(window.alunoUI)window.alunoUI(me)}
+  await bar();ov.style.display='none';ov.innerHTML='';if(role=='professional')loadBdays()
  }catch(e){console.error(e);say(`<p class="er">Erro ao conectar: ${esc(e.message)}</p><button id="rt">Tentar de novo</button><button class="s" id="lo2">Sair</button>`);$c('rt').onclick=()=>location.reload();$c('lo2').onclick=logout}}
 
 try{sb=supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true}});start()}

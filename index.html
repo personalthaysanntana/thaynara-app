@@ -75,7 +75,7 @@ main{margin:0 0 0 var(--sw);max-width:none;padding:0 12px 60px}
 <section class="tab" id="t6"><div class="hero"><span class="eb">Seu espaço de gestão</span><h1>Treinamento com propósito.<br>Saúde em movimento.</h1><p>Anamnese, sessões, avaliações e treinos de cada aluno em um só lugar.</p></div>
 <div class="st" id="hs"></div>
 <div class="c qa"><span class="eb">Acesso rápido</span><h3>O que deseja fazer?</h3><div class="g"><button data-go="2">Registrar sessão</button><button data-go="3">Nova avaliação</button><button data-go="4">Montar treino</button><button data-go="1">Ver anamnese</button></div></div>
-<p class="b m">Protótipo: os dados ficam só neste aparelho. Não insira dados reais de alunos até o login e o banco de dados seguro estarem prontos.</p></section>
+</section>
 <section class="tab" id="t0" hidden><h2>Anamnese</h2><div class="c" id="an"></div>
 <div class="c"><h2>Termos</h2>
 <label class="k"><input type="checkbox" id="lgpd">Autorizo o tratamento dos meus dados de saúde para acompanhamento do treino (LGPD). Posso revogar a qualquer momento.</label>
@@ -296,5 +296,5 @@ let h;try{h=await hx(v)}catch(e){$('#pe').textContent='Não foi possível valida
 if(has){if(h!=has){$('#pe').textContent='PIN incorreto.';return}}else{try{localStorage.setItem('ts_pin',h)}catch(e){}}
 try{sessionStorage.setItem('pro','1')}catch(e){}RO=false;d.remove();applyMode()}}
 phr();applyMode();
-</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="cloud.js?v=3"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="dados.js?v=1"></script><script src="aluno.js?v=2"></script><script src="cloud.js?v=5"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 </body></html>
