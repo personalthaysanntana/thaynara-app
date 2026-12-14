@@ -3,7 +3,7 @@
 let U,L0,CONT,W=0,rest={end:0,t:null},AC;
 const css=`body.aluno header,body.aluno::after{display:none!important}
 body.aluno main{margin-left:0!important;padding:0 14px 170px!important}
-body.aluno #tb,body.aluno #t6,body.aluno #t1,body.aluno #t2,body.aluno #t5{display:none!important}
+body.aluno #tb,body.aluno #t6,body.aluno #t2,body.aluno #t5,body.aluno #mdc,body.aluno #t1 details{display:none!important}
 #sh,#sp,#sav{display:none}#sh.on,#sp.on,#sav.on{display:block}
 #sh h2,#sp h2,#sav h2{margin:4px 0 2px}.hi{color:var(--mu,#c9b8ad);margin:0 0 10px}
 .alg{display:block;width:min(220px,68%);margin:6px auto 2px}
@@ -22,7 +22,7 @@ body.aluno #tb,body.aluno #t6,body.aluno #t1,body.aluno #t2,body.aluno #t5{displ
 #rest{position:fixed;left:10px;right:10px;bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:60;background:#241410;border:1px solid var(--ac,#cd7f5a);border-radius:16px;padding:10px 12px;display:none;align-items:center;gap:10px;color:#fff}
 #rest.on{display:flex}#rest b{font-size:24px;min-width:70px}#rest span{flex:1;font-size:13px}#rest.fim{background:#143323;border-color:#5fbf8a}
 body.aluno #sh button,body.aluno #sp button,body.aluno #sav button,body.aluno #sn button,body.aluno #rest button,body.aluno #wz button,body.aluno .bk{display:inline-block!important}
-body.aluno .tile{display:block!important}`;
+body.aluno .tile{display:block!important}body.aluno #addS,body.aluno #sl button{display:inline-block!important}#sl .row{position:relative}`;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 
 const $a=id=>document.getElementById(id);
@@ -33,6 +33,7 @@ function pickLetter(){const a=act();if(!a.length)return null;const td=S.ck[today
  const ks=Object.keys(S.ck).sort(),lt=ks.length?S.ck[ks[ks.length-1]]:null;return a.includes(lt)?a[(a.indexOf(lt)+1)%a.length]:a[0]}
 const wk=()=>{const t=new Date();t.setHours(12);const x=new Date(t);x.setDate(t.getDate()-6);return Object.keys(S.ck).filter(k=>k>=iso(x)&&k<=iso(t)).length};
 const meta=()=>parseInt(S.v&&S.v.rmt)||3;
+const online=()=>(S.v&&S.v.mod)==='online';
 const cadOk=()=>{const v=S.v||{};return !!(v.nome&&v.nasc&&v.tel&&v.urt&&v.lgpd&&v.ver&&v.ass)};
 const ssg=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},sss=(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}};
 
@@ -48,6 +49,8 @@ function startRest(s){tone();clearInterval(rest.t);rest.end=Date.now()+s*1000;co
 function hoje(){const sh=$a('sh'),L1=L0||pickLetter(),w=wk(),m=meta(),p=Math.min(1,w/m),R=30,C=2*Math.PI*R;
  let o=`<img class="alg" src="logo.png" alt="Thaynara Santana Personal Trainer"><h2>Olá, ${esc(first(U&&U.nome||S.v.nome))} 👋</h2><p class="hi">${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</p>`;
  if(!cadOk())o+=`<div class="c" style="border-color:var(--ac,#cd7f5a)"><b>💛 Complete seu cadastro</b><p class="hi">Seus dados e a anamnese ajudam a Thaynara a cuidar melhor de você.</p><button class="p" id="cad">Preencher agora</button></div>`;
+ if(online()){const hj=(S.ses||[]).filter(r=>String(r.d).slice(0,10)==today()),bad=hj.length&&fl(hj[hj.length-1]).length;
+  o+=`<div class="c"${bad?' style="border-color:var(--wa,#ff9090)"':''}><b>🩺 Aferições</b>${bad?'<p class="w">Sua última aferição de hoje ficou fora do limite combinado. Não treine agora e fale com a Thaynara. Se passar mal, procure um médico.</p>':'<p class="hi">Registre pressão, frequência e glicemia antes e depois do treino.</p>'}<button class="p" id="goses">Registrar aferição</button></div>`}
  o+=`<div class="c ring"><svg width="76" height="76" viewBox="0 0 76 76"><circle cx="38" cy="38" r="${R}" fill="none" stroke="#3a2519" stroke-width="8"/><circle cx="38" cy="38" r="${R}" fill="none" stroke="#cd7f5a" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}" transform="rotate(-90 38 38)"/></svg><div><b>${w} de ${m}</b><br><small>treinos nos últimos 7 dias</small></div></div><div id="cwrap"></div>`;
  const a=act();
  if(!a.length){sh.innerHTML=o+'<div class="c"><p>Seu treino ainda não foi montado. Fale com a Thaynara. 💬</p></div>';sh.querySelector('#cwrap').appendChild(CONT);return}
@@ -69,6 +72,7 @@ document.addEventListener('click',e=>{
  const wz=e.target.closest('#wz button');if(wz){wizClick(wz.id);return}
  const sh=$a('sh');if(!sh||!sh.contains(e.target))return;
  const b=e.target.closest('button');if(!b)return;
+ if(b.id=='goses'){openSec('t1');return}
  if(b.id=='cad'){sss('cad_skip','');wizard(1);return}
  if(b.dataset.l2){L0=b.dataset.l2;hoje();return}
  if(b.dataset.set!=null){const was=b.classList.contains('on');b.classList.toggle('on');if(!was)startRest(rsec());return}
@@ -85,7 +89,7 @@ function perfil(){const sp=$a('sp'),h=S.h||[],u=h.length?h[h.length-1]:null,rd=r
  <p>Treinos registrados: <b>${Object.keys(S.ck).length}</b> dias</p></div>
  <div class="tl"><button class="tile" data-op="t8">📝<b> Meus dados</b><small>contato, urgência, alergias</small></button>
  <button class="tile" data-op="t0">🩺<b> Minha anamnese</b><small>saúde e termos</small></button>
- <button class="tile" data-op="sav">📏<b> Minha avaliação</b><small>${u?'última em '+new Date(u.d+'T12:00').toLocaleDateString('pt-BR'):'ainda não realizada'}</small></button></div>
+ <button class="tile" data-op="sav">📏<b> Minha avaliação</b><small>${u?'última em '+new Date(u.d+'T12:00').toLocaleDateString('pt-BR'):'ainda não realizada'}</small></button>${online()?'<button class="tile" data-op="t1">🩺<b> Minhas aferições</b><small>pressão, FC e glicemia</small></button>':''}</div>
  <div class="c"><h3>Descanso entre séries</h3><div class="lt">${[30,45,60,90,120].map(s=>`<button data-rs="${s}" class="${s==rd?'on':''}">${s}s</button>`).join('')}</div></div>
  <div class="c"><button id="sair">Sair da conta</button></div>`;
  sp.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('ts_rest',b.dataset.rs)}catch(e){}perfil()});
@@ -101,10 +105,10 @@ function avalView(){const el=$a('sav'),H=S.h||[];let o='<button class="bk">← V
  el.innerHTML=o;const v=el.querySelector('#vev');if(v)v.onclick=()=>go('e')}
 
 /* navegação */
-const SEC=['t3','t7','t0','t8'];
+const SEC=['t3','t7','t0','t8','t1'];
 function hideAll(){['sh','sp','sav'].forEach(i=>$a(i).classList.remove('on'));SEC.forEach(i=>$a(i).hidden=true)}
 function navOn(k){document.querySelectorAll('#sn button').forEach(b=>b.classList.toggle('on',b.dataset.n==k))}
-function openSec(id){hideAll();if(id=='sav'){avalView();$a('sav').classList.add('on')}else{$a(id).hidden=false;if(id=='t8'&&window.dadosUpd)window.dadosUpd()}navOn('p');scrollTo(0,0)}
+function openSec(id){hideAll();if(id=='sav'){avalView();$a('sav').classList.add('on')}else{$a(id).hidden=false;if(id=='t8'&&window.dadosUpd)window.dadosUpd();if(id=='t1'){const sd=$a('sd');if(sd&&!sd.value&&window.agoraLocal)sd.value=window.agoraLocal();sl()}}navOn('p');scrollTo(0,0)}
 function go(k){hideAll();$a('sh').classList.toggle('on',k=='h');$a('sp').classList.toggle('on',k=='p');$a('t3').hidden=k!='e';$a('t7').hidden=k!='f';navOn(k);
  if(k=='h')hoje();if(k=='p')perfil();if(k=='e')ev();if(k=='f')phr();scrollTo(0,0)}
 
@@ -120,12 +124,18 @@ function wizClick(id){const m=$a('wzm');
  if(miss.length){m.className='er';m.textContent='Falta: '+miss.join(', ')+'.';return}
  m.className='';if(W==1)wizard(2);else{sv();wizEnd(true)}}
 
+const sl0=window.sl;
+window.sl=function(){sl0();if(!document.body.classList.contains('aluno'))return;const rows=document.querySelectorAll('#sl .row'),n=(S.ses||[]).length;rows.forEach((r,i)=>{r.insertAdjacentHTML('beforeend',`<br><button data-sdel="${n-1-i}">Excluir</button>`)})};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sdel]');if(!b)return;if(confirm('Excluir esta aferição?')){S.ses.splice(+b.dataset.sdel,1);sv();sl()}});
 window.alunoUI=function(user){U=user;CONT=CONT||$a('cont');document.body.classList.add('aluno');
  const main=document.querySelector('main');
  ['sh','sp','sav'].forEach(id=>{if(!$a(id)){const d=document.createElement('section');d.id=id;main.appendChild(d)}});
  document.querySelectorAll('main .tab').forEach(s=>s.hidden=true);
- document.querySelectorAll('#t8 input,#t8 select,#t8 textarea,#t0 input,#t0 select,#t0 textarea').forEach(e=>e.disabled=false);
- ['t0','t8'].forEach(id=>{const s=$a(id);if(s&&!s.querySelector('.bk'))s.insertAdjacentHTML('afterbegin','<button class="bk">← Voltar ao perfil</button>')});
+ $a('t1').classList.add('stu');
+ document.querySelectorAll('#t8 input,#t8 select,#t8 textarea,#t0 input,#t0 select,#t0 textarea,#t1 input,#t1 select,#t1 textarea').forEach(e=>e.disabled=false);
+ const h2=$a('t1').querySelector('h2');if(h2)h2.textContent='Minhas aferições';
+ if(!$a('t1').querySelector('.sfn'))$a('t1').querySelector('.c').insertAdjacentHTML('afterbegin','<p class="m sfn">Meça com o aparelho em repouso e informe os valores exatos. Se algo estiver fora do limite combinado ou você passar mal, não treine e procure a Thaynara ou um médico.</p>');
+ ['t0','t8','t1'].forEach(id=>{const s=$a(id);if(s&&!s.querySelector('.bk'))s.insertAdjacentHTML('afterbegin','<button class="bk">← Voltar ao perfil</button>')});
  if(!$a('sn')){const n=document.createElement('nav');n.id='sn';n.innerHTML='<button data-n="h">🏋️<br>Hoje</button><button data-n="e">📈<br>Evolução</button><button data-n="f">📸<br>Fotos</button><button data-n="p">👤<br>Perfil</button>';
   n.onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.n)};document.body.appendChild(n);
   const z=document.createElement('div');z.id='wz';document.body.appendChild(z);

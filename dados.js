@@ -17,14 +17,16 @@ t8.innerHTML=`<h2>Dados pessoais</h2>
 <div class="c"><h3>Identificação</h3><div class="g" id="d1"></div><p class="r">Idade: <b id="dpi">—</b> · Aniversário: <b id="dpa">—</b></p></div>
 <div class="c"><h3>Contato</h3><div class="g" id="d2"></div></div>
 <div class="c"><h3>Contato de urgência</h3><div class="g" id="d3"></div></div>
+<div class="c" id="mdc"><h3>Acompanhamento</h3><div class="g" id="d5"></div><p class="m">Na consultoria online o aluno registra as próprias aferições (pressão, FC, glicemia) pelo app.</p></div>
 <div class="c"><h3>Saúde essencial</h3><div class="g" id="d4"></div><p class="m">Medicações, lesões e doenças ficam na aba Anamnese.</p></div>`;
 document.querySelector('main').appendChild(t8);
 ['nome','nasc_d','sexo'].forEach(id=>{const l=lab(id);if(l)document.getElementById('d1').appendChild(l)});
 const dv=lab('dav_d'),bs=document.getElementById('bs');if(dv&&bs)bs.insertBefore(dv,bs.firstChild); // data da avaliação passa para a aba Avaliação
 document.getElementById('d2').innerHTML=F('tel','Telefone / WhatsApp','tel')+F('end','Endereço (rua, número, bairro, cidade)','text');
 document.getElementById('d3').innerHTML=F('urn','Nome do contato de urgência','text')+F('urp','Parentesco','text')+F('urt','Telefone de urgência','tel');
+document.getElementById('d5').innerHTML=SE('mod','Modalidade do aluno',[['presencial','Presencial'],['online','Consultoria online']]);
 document.getElementById('d4').innerHTML=TA('ale_d','Alergias (medicamentos, alimentos, materiais)')+F('tsg','Tipo sanguíneo (opcional)','text');
-['tel','end','urn','urp','urt','tsg'].forEach(id=>{const el=document.getElementById(id);if(S.v[id]!=null)el.value=S.v[id];el.addEventListener('input',()=>{S.v[id]=el.value;sv()})});
+['tel','end','urn','urp','urt','tsg','mod'].forEach(id=>{const el=document.getElementById(id);if(S.v[id]!=null)el.value=S.v[id];el.addEventListener('input',()=>{S.v[id]=el.value;sv()})});
 const a=document.getElementById('ale'),ad=document.getElementById('ale_d'); // alergias: mesmo dado da anamnese
 ad.value=a.value||S.v.ale||'';
 ad.addEventListener('input',()=>{a.value=ad.value;a.dispatchEvent(new Event('input',{bubbles:true}))});
@@ -38,11 +40,15 @@ function upd(){const iso0=(document.getElementById('nasc')||{}).value;let i='—
 document.getElementById('nasc_d').addEventListener('input',()=>setTimeout(upd,0));upd();
 document.getElementById('tb').addEventListener('click',e=>{if(e.target.dataset.i=='7')upd()});
 window.dadosUpd=upd;
+/* aferições: usa a hora local (o app gravava em UTC) */
+const agora=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);
+window.agoraLocal=agora;
+document.addEventListener('click',e=>{if(e.target.id=='addS'){const sd=document.getElementById('sd');if(sd&&!sd.value)sd.value=agora()}},true);
 
 /* 2) visão geral mais limpa e acolhedora */
 const hero=document.querySelector('#t6 .hero');
 if(hero)hero.outerHTML='<div class="wl"><img src="logo.png" alt="Thaynara Santana Personal Trainer"><h1 id="wh"></h1><p id="wd"></p></div><div id="bd"></div>';
-const qg=document.querySelector('#t6 .qa .g');if(qg)qg.insertAdjacentHTML('beforeend','<button data-go="7">Dados pessoais</button>');
+const qg=document.querySelector('#t6 .qa .g');if(qg){qg.insertAdjacentHTML('afterbegin','<button id="qf">🔍 Buscar aluno</button>');qg.insertAdjacentHTML('beforeend','<button data-go="7">Dados pessoais</button>')}
 function greet(){const me=window.cloudMe,nm=first(me&&me.nome),d=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
  document.getElementById('wh').textContent=nm?'Bem-vinda, '+nm+' 🧡':'Bem-vinda 🧡';
  document.getElementById('wd').textContent=d.charAt(0).toUpperCase()+d.slice(1)+(S.v.nome?' · Aluno: '+S.v.nome:'')}
@@ -59,7 +65,7 @@ function notify(t,b){try{if(!('Notification' in window)||Notification.permission
 function bdayNotify(){const L=(window.cloudBdays||[]).filter(x=>x.dias==0);if(!L.length)return;const k=iso(new Date());
  try{if(localStorage.getItem('ts_bn')==k)return}catch(e){}
  if(notify('🎂 Aniversário hoje',L.map(x=>x.nome+' ('+x.idade+' anos)').join(', '))){try{localStorage.setItem('ts_bn',k)}catch(e){}}}
-document.getElementById('t6').addEventListener('click',e=>{if(e.target.id=='nt'&&window.Notification)Notification.requestPermission().then(()=>{bd();bdayNotify()})});
+document.getElementById('t6').addEventListener('click',e=>{if(e.target.id=='qf'&&window.cloudFind)window.cloudFind();if(e.target.id=='nt'&&window.Notification)Notification.requestPermission().then(()=>{bd();bdayNotify()})});
 window.addEventListener('bdays',()=>{bd();bdayNotify()});
 
 const home0=window.home;
