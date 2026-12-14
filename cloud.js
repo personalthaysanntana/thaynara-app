@@ -2,8 +2,8 @@
 (function(){
 const URL='https://hakjrgmdwsoscbeztzzs.supabase.co';
 const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhha2pyZ21kd3Nvc2NiZXp0enpzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMTg0NjcsImV4cCI6MjExMjY5NDQ2N30.0IcWM9OFIcDvHJCvpo2IxdSQz_4LwLCvwn-07dAOrUc'; // chave pública (anon): segura no navegador, o acesso é protegido pelas regras do banco
-const PERFIL=['nome','nasc','nasc_d','sexo','tel','end','urn','urp','urt','tsg'];
-const ANAM=['ob','med','cro','les','ale','cir','q0','q1','q2','q3','q4','q5','lgpd','ver','ass'];
+const PERFIL=['nome','nasc','nasc_d','sexo','tel','end','urn','urp','urt','tsg','email','whats','cep','logr','num','comp','bairro','cidade','uf'];
+const ANAM=['ob','med','cro','les','ale','cir','q0','q1','q2','q3','q4','q5','lgpd','ver','ass','sa_ale','sa_cro','sa_acomp','sa_acomp_q','sa_med','sa_obs','parq1','parq2','parq3','parq4','parq5','parq6','parq7','pq_term','pq_ass','pq_data'];
 const pick=(o,ks)=>{const r={};ks.forEach(k=>{if(o&&o[k]!==undefined)r[k]=o[k]});return r};
 const snapOf=k=>k=='perfil'?pick(S.v,PERFIL):Object.assign(pick(S.v,ANAM),S.t!==undefined?{t:S.t}:{});
 const TEST={nome:'🧪 Meu espaço de teste'};
@@ -14,7 +14,10 @@ const css=`#cl{font-family:system-ui,sans-serif;color:#f3e9e2;overflow-y:auto;pa
 #cl button{width:100%;margin:6px 0;padding:12px;border-radius:10px;border:0;background:#cd7f5a;color:#000;font-weight:600;font-size:16px;cursor:pointer}
 #cl button.s{background:transparent;color:#cd7f5a;border:1px solid #cd7f5a}#cl .er{color:#ff9d8a;min-height:20px}
 #cbar{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;background:#140d0a;color:#f3e9e2;font:14px system-ui,sans-serif;border-bottom:1px solid #3a2519}
-#cbar select{flex:1;min-width:0;padding:8px;border-radius:8px;background:#000;color:#fff;border:1px solid #5a3a2c}#cbar button{padding:8px 12px;border-radius:8px;border:1px solid #cd7f5a;background:transparent;color:#cd7f5a;cursor:pointer}#cbar small{color:#c9b8ad}#cbar #cnm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tb #tbs{order:-1}#cl button{display:block!important}#cbar button{display:inline-block!important}`;
+#cbar select{flex:1;min-width:0;padding:8px;border-radius:8px;background:#000;color:#fff;border:1px solid #5a3a2c}#cbar button{padding:8px 12px;border-radius:8px;border:1px solid #cd7f5a;background:transparent;color:#cd7f5a;cursor:pointer}#cbar small{color:#c9b8ad}#cbar #cnm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tb #tbs{order:-1}#cl button{display:block!important}#cbar button{display:inline-block!important}
+#cl select{width:100%;box-sizing:border-box;margin:6px 0;padding:12px;border-radius:10px;border:1px solid #5a3a2c;background:#140d0a;color:#fff;font-size:16px}
+#cl .tb2{display:flex;gap:6px}#cl .tb2 button{width:auto;flex:1;padding:9px 4px;font-size:13px}#cl .tb2 button.on{background:#cd7f5a;color:#000}
+#cl .rw{display:flex;gap:6px;align-items:center}#cl .rw .o{flex:1;text-align:left}#cl .rw .t{width:auto;flex:0 0 auto;font-size:13px;padding:10px}#cl .rw span{flex:1;text-align:left}#cl .rw small{display:block;color:#c9b8ad}#cl .ok{color:#9be3b0}#cl .gr{text-align:left;margin:8px 0 0;font-size:13px;color:#c9b8ad}`;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 const say=h=>{ov.style.display='flex';ov.innerHTML='<div class="bx">'+h+'</div>'};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -34,17 +37,63 @@ function loginUI(msg){document.body.classList.remove('ro');
   if(!data.session)return m('Conta criada. Confirme o e-mail que enviamos e depois toque em Entrar.');start()}}
 
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-async function pickUI(inApp){ // lista de alunos com busca (lupa); inApp = aberta de dentro do painel
- const{data,error}=await sb.from('profiles').select('id,nome').eq('role','student').order('nome');
- if(error){say('<p class="er">Erro ao listar alunos.</p><button id="lo">Sair</button>');$c('lo').onclick=logout;return}
- const all=[{id:me.id,nome:TEST.nome}].concat(data);
- say(`<img src="logo.png" alt="" style="width:100%;max-width:190px;display:block;margin:0 auto 8px"><h2>🔍 Alunos</h2><input id="qs" type="search" placeholder="Buscar aluno pelo nome…" autocomplete="off"><div id="ql"></div><p class="m" id="qn"></p>${inApp?'<button class="s" id="qx">Voltar ao painel</button>':''}<button class="s" id="lo">Sair da conta</button>`);
- const draw=()=>{const q=norm($c('qs').value),L=all.filter(a=>norm(a.nome).includes(q));
-  $c('ql').innerHTML=L.map(a=>`<button class="s" data-id="${a.id}">${inApp&&a.id==sid?'✓ ':''}${esc(a.nome||'Sem nome')}</button>`).join('');
-  $c('qn').textContent=L.length?'':(q?'Nenhum aluno encontrado.':'Nenhum aluno cadastrado ainda. Peça para os alunos criarem a conta pelo link do app.');
-  ov.querySelectorAll('[data-id]').forEach(b=>b.onclick=async()=>{try{await flush()}catch(e){}ss('cloud_sid',b.dataset.id);ss('cloud_loaded',null);location.reload()})};
- $c('qs').oninput=draw;draw();$c('lo').onclick=logout;
+async function pickUI(inApp){ // área Alunos: ativos / inativos / aguardando acesso, busca e novo aluno
+ const[a,b]=await Promise.all([sb.from('profiles').select('id,nome,ativo').eq('role','student').order('nome'),sb.from('prereg').select('email,nome,created_at').is('claimed_at',null).order('nome')]);
+ if(a.error){say('<p class="er">Erro ao listar alunos.</p><button id="lo">Sair</button>');$c('lo').onclick=logout;return}
+ const stu=a.data||[],pend=b.error?[]:(b.data||[]);let tab='a';
+ const nAt=()=>stu.filter(x=>x.ativo!==false).length,nIn=()=>stu.filter(x=>x.ativo===false).length;
+ say(`<img src="logo.png" alt="" style="width:100%;max-width:190px;display:block;margin:0 auto 8px"><h2>🔍 Alunos</h2><button id="qnew">＋ Novo aluno</button><div class="tb2" id="qt"></div><input id="qs" type="search" placeholder="Buscar aluno pelo nome…" autocomplete="off"><div id="ql"></div><p class="m" id="qn"></p>${inApp?'<button class="s" id="qx">Voltar ao painel</button>':''}<button class="s" id="lo">Sair da conta</button>`);
+ const draw=()=>{const q=norm($c('qs').value).trim();
+  $c('qt').innerHTML=[['a','Ativos',nAt()],['i','Inativos',nIn()],['p','Aguardando acesso',pend.length]].map(t=>`<button class="s${tab==t[0]?' on':''}" data-t="${t[0]}">${t[1]} (${t[2]})</button>`).join('');
+  let h='';
+  if(tab=='a')h+='<button class="s" data-id="'+me.id+'">'+(inApp&&me.id==sid?'✓ ':'')+esc(TEST.nome)+'</button>';
+  if(q){
+   if(tab=='p')h+=pend.filter(x=>norm(x.nome).includes(q)||norm(x.email).includes(q)).map(x=>`<div class="rw"><span>${esc(x.nome)}<small>${esc(x.email)} · aguardando criar a conta</small></span><button class="s t" data-rm="${esc(x.email)}">Remover</button></div>`).join('');
+   else h+=stu.filter(x=>(tab=='i')==(x.ativo===false)&&norm(x.nome).includes(q)).map(x=>`<div class="rw"><button class="s o" data-id="${x.id}">${inApp&&x.id==sid?'✓ ':''}${esc(x.nome||'Sem nome')}</button><button class="s t" data-tg="${x.id}">${x.ativo===false?'Reativar':'Inativar'}</button></div>`).join('')}
+  $c('ql').innerHTML=h;
+  const tot=tab=='p'?pend.length:tab=='i'?nIn():nAt(),found=$c('ql').querySelectorAll('.rw').length;
+  $c('qn').textContent=!q?(tot?'Digite o nome do aluno para buscar. Os nomes só aparecem na pesquisa.':(tab=='a'&&!stu.length&&!pend.length?'Nenhum aluno cadastrado ainda. Use “Novo aluno” ou peça para criarem a conta pelo link do app.':'Nenhum aluno nesta lista.')):(found?'':'Nenhum aluno encontrado.');
+  $c('qt').querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{tab=x.dataset.t;draw()});
+  ov.querySelectorAll('[data-id]').forEach(x=>x.onclick=async()=>{try{await flush()}catch(e){}ss('cloud_sid',x.dataset.id);ss('cloud_loaded',null);location.reload()});
+  ov.querySelectorAll('[data-tg]').forEach(x=>x.onclick=async()=>{const al=stu.find(y=>y.id==x.dataset.tg);if(!al)return;const novo=al.ativo===false;
+   if(!novo&&!confirm('Inativar '+(al.nome||'este aluno')+'? Nenhum dado é apagado. O acesso dele fica pausado até você reativar.'))return;
+   const{error}=await sb.from('profiles').update({ativo:novo}).eq('id',al.id);
+   if(error){$c('qn').textContent='Não foi possível alterar a situação do aluno.';return}al.ativo=novo;draw()});
+  ov.querySelectorAll('[data-rm]').forEach(x=>x.onclick=async()=>{if(!confirm('Remover este pré-cadastro? O aluno ainda poderá criar a conta, mas sem os dados preenchidos.'))return;
+   const{error}=await sb.from('prereg').delete().eq('email',x.dataset.rm);if(error){$c('qn').textContent='Não foi possível remover.';return}
+   const k=pend.findIndex(y=>y.email==x.dataset.rm);if(k>=0)pend.splice(k,1);draw()})};
+ $c('qs').oninput=draw;draw();$c('lo').onclick=logout;$c('qnew').onclick=()=>newStudentUI(inApp);
  if(inApp)$c('qx').onclick=()=>{ov.style.display='none';ov.innerHTML=''};else $c('qs').focus()}
+const parseBR=t=>{const m=String(t||'').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);if(!m)return null;const d=new Date(m[3]+'-'+m[2]+'-'+m[1]+'T12:00');
+ if(isNaN(d)||d.getDate()!=+m[1]||d>new Date()||+m[3]<1900)return null;return m[3]+'-'+m[2]+'-'+m[1]};
+function newStudentUI(inApp){ // pré-cadastro: quando o aluno criar a conta com o mesmo e-mail, os dados se ligam sozinhos
+ const I=(id,ph,x='')=>`<input id="${id}" placeholder="${ph}" ${x}>`;
+ say(`<img src="logo.png" alt="" style="width:100%;max-width:150px;display:block;margin:0 auto 6px"><h2>＋ Novo aluno</h2>
+  ${I('nn','Nome completo *','autocomplete="off"')}${I('ne','E-mail *','type="email" autocomplete="off"')}${I('nb','Data de nascimento (dd/mm/aaaa)','inputmode="numeric" maxlength="10"')}
+  <select id="nx"><option value="">Sexo</option><option value="M">Masculino</option><option value="F">Feminino</option></select>
+  ${I('nt','Telefone','type="tel"')}${I('nw','WhatsApp','type="tel"')}
+  ${I('nc','CEP','inputmode="numeric" maxlength="9"')}<p class="gr" id="ncm"></p>${I('nl','Logradouro')}${I('nu','Número')}${I('no','Complemento')}${I('nh','Bairro')}${I('ni','Cidade')}
+  <select id="nf">${window.ufOptions?window.ufOptions():'<option value="">UF</option>'}</select>
+  <p class="er" id="nm"></p><button id="ns">Salvar pré-cadastro</button><button class="s" id="nv">Voltar</button>`);
+ const mk=v=>window.cepMask?window.cepMask(v):v;let seq=0;
+ $c('nb').oninput=()=>{let v=$c('nb').value.replace(/\D/g,'').slice(0,8);if(v.length>4)v=v.slice(0,2)+'/'+v.slice(2,4)+'/'+v.slice(4);else if(v.length>2)v=v.slice(0,2)+'/'+v.slice(2);$c('nb').value=v};
+ $c('nc').oninput=async()=>{$c('nc').value=mk($c('nc').value);const n=++seq,m=$c('ncm');if($c('nc').value.replace(/\D/g,'').length<8){m.textContent='';return}
+  if(!window.cepLookup){return}m.textContent='Buscando endereço…';
+  try{const r=await window.cepLookup($c('nc').value);if(n!=seq)return;if(r&&r.erro){m.textContent='CEP não encontrado. Preencha manualmente.';return}
+   $c('nl').value=r.logr;$c('nh').value=r.bairro;$c('ni').value=r.cidade;$c('nf').value=r.uf;m.textContent='Endereço preenchido. Confira e complete número e complemento.'}
+  catch(e){if(n==seq)m.textContent='Não foi possível buscar o CEP agora. Preencha manualmente.'}};
+ $c('nv').onclick=()=>pickUI(inApp);
+ $c('ns').onclick=async()=>{const m=$c('nm'),g=id=>$c(id).value.trim(),nome=g('nn'),email=g('ne').toLowerCase();
+  if(!nome)return m.textContent='Informe o nome do aluno.';
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return m.textContent='Informe um e-mail válido.';
+  let nasc='';if(g('nb')){nasc=parseBR(g('nb'));if(!nasc)return m.textContent='Data de nascimento inválida. Use dd/mm/aaaa.'}
+  const raw={nasc,nasc_d:nasc?g('nb'):'',sexo:$c('nx').value,tel:g('nt'),whats:g('nw'),cep:g('nc'),logr:g('nl'),num:g('nu'),comp:g('no'),bairro:g('nh'),cidade:g('ni'),uf:$c('nf').value},data={};
+  Object.keys(raw).forEach(k=>{if(raw[k])data[k]=raw[k]});
+  m.textContent='Salvando…';const{error}=await sb.from('prereg').insert({email,nome,data});
+  if(error)return m.textContent=error.code=='23505'?'Já existe um pré-cadastro com este e-mail.':'Não foi possível salvar: '+error.message;
+  say(`<h2>✔ Pré-cadastro salvo</h2><p class="ok">${esc(nome)}</p><p>Peça para o aluno abrir o link do app, tocar em <b>Criar conta de aluno</b> e usar exatamente este e-mail:<br><b>${esc(email)}</b></p><p>Os dados que você preencheu já vão aparecer no cadastro dele. Se ele já tiver criado a conta antes, os dados não se ligam sozinhos.</p><button id="n2">Cadastrar outro</button><button class="s" id="nv2">Voltar à lista</button>`);
+  $c('n2').onclick=()=>newStudentUI(inApp);$c('nv2').onclick=()=>pickUI(inApp)}}
+window.cloudSetAtivo=async v=>{if(role!='professional'||sid==me.id)return;const{error}=await sb.from('profiles').update({ativo:v}).eq('id',sid);if(error)throw error;window.cloudCtx.ativo=v};
 window.cloudFind=()=>{if(role=='professional')pickUI(true)};
 
 async function loadFull(){ // 1ª fase: baixa tudo do aluno e grava onde o app já lê (então recarrega)
@@ -117,12 +166,15 @@ async function bar(){
 async function start(){
  try{
   const{data:{session}}=await sb.auth.getSession();if(!session)return loginUI();
-  const{data:p,error}=await sb.from('profiles').select('id,nome,role').eq('id',session.user.id).maybeSingle();
+  const{data:p,error}=await sb.from('profiles').select('id,nome,role,ativo').eq('id',session.user.id).maybeSingle();
   if(error||!p)throw new Error(error?error.message:'perfil não encontrado');
   me=p;role=p.role;
+  if(role=='student'&&p.ativo===false){say('<img src="logo.png" alt="" style="width:100%;max-width:190px;display:block;margin:0 auto 8px"><h2>Acesso pausado</h2><p>Seu acesso está pausado no momento. Fale com a Thaynara para reativar. Seus dados continuam guardados.</p><button id="lo">Sair</button>');$c('lo').onclick=logout;return}
   if(role=='professional'){sid=sg('cloud_sid');if(!sid)return pickUI(false)}else sid=p.id;
   if(sg('cloud_loaded')!=sid){say('<p>Carregando seus dados…</p>');await loadFull();ss('cloud_loaded',sid);location.reload();return}
   await loadMaps();window.cloudMe=me;
+  let at=true;if(role=='professional'&&sid!=me.id){const{data:ap}=await sb.from('profiles').select('ativo').eq('id',sid).maybeSingle();at=!(ap&&ap.ativo===false)}
+  window.cloudCtx={role,sid,meId:me.id,ativo:at};window.dispatchEvent(new Event('cloudctx'));
   if(role=='professional'){RO=false;applyMode();if(window.home)window.home()}else{RO=true;applyMode();if(window.alunoUI)window.alunoUI(me)}
   await bar();ov.style.display='none';ov.innerHTML='';if(role=='professional')loadBdays()
  }catch(e){console.error(e);say(`<p class="er">Erro ao conectar: ${esc(e.message)}</p><button id="rt">Tentar de novo</button><button class="s" id="lo2">Sair</button>`);$c('rt').onclick=()=>location.reload();$c('lo2').onclick=logout}}
