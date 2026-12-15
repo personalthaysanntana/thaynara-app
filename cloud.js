@@ -6,7 +6,7 @@ const PERFIL=['nome','nasc','nasc_d','sexo','tel','end','urn','urp','urt','tsg',
 const ANAM=['ob','med','cro','les','ale','cir','q0','q1','q2','q3','q4','q5','lgpd','ver','ass','sa_ale','sa_cro','sa_acomp','sa_acomp_q','sa_med','sa_obs','parq1','parq2','parq3','parq4','parq5','parq6','parq7','pq_term','pq_ass','pq_data'];
 const pick=(o,ks)=>{const r={};ks.forEach(k=>{if(o&&o[k]!==undefined)r[k]=o[k]});return r};
 const snapOf=k=>k=='perfil'?pick(S.v,PERFIL):Object.assign(pick(S.v,ANAM),S.t!==undefined?{t:S.t}:{});
-const VER='v45';
+const VER='v46';
 const ov=document.getElementById('cl');
 const css=`#cl{font-family:system-ui,sans-serif;color:#f3e9e2;overflow-y:auto;padding:20px}
 #cl .bx{width:100%;max-width:360px;text-align:center;margin:auto}#cl h2{color:#cd7f5a;margin:0 0 6px;font-weight:600}#cl p{margin:6px 0;color:#c9b8ad;font-size:14px}
@@ -177,8 +177,9 @@ async function sync(){
   cl.pa[kind]=[data[0].id];cl.js[kind]=js}}
 
 const note=t=>{const n=$c('cst');if(n)n.textContent=t};
-function queue(){saving=saving.then(async()=>{note('Salvando…');try{await sync();note('Salvo ✓')}catch(e){console.error(e);note('Erro ao salvar: sem conexão ou sem permissão')}})}
-window.cloudSave=window.cloudPhotos=()=>{clearTimeout(timer);note('Salvando…');timer=setTimeout(queue,700)};
+let dirtyN=0;const setPend=v=>{try{v?localStorage.setItem('ts_pend','1'):localStorage.removeItem('ts_pend')}catch(e){}};
+function queue(){saving=saving.then(async()=>{const n=dirtyN;note('Salvando…');try{await sync();if(dirtyN==n)setPend(false);note('Salvo ✓')}catch(e){console.error(e);note('Erro ao salvar: sem conexão ou sem permissão')}})}
+window.cloudSave=window.cloudPhotos=()=>{dirtyN++;setPend(true);clearTimeout(timer);note('Salvando…');timer=setTimeout(queue,700)};
 async function flush(){clearTimeout(timer);queue();await saving}
 async function logout(){try{await flush()}catch(e){}await sb.auth.signOut();try{localStorage.removeItem('ts');localStorage.removeItem('ts_ph')}catch(e){}ss('cloud_sid',null);ss('cloud_loaded',null);location.reload()}
 
@@ -215,7 +216,9 @@ async function start(){
   me=p;role=p.role;
   if(role=='student'&&p.ativo===false){say('<div class="lg" style="margin:0 auto 12px"><img src="logo-ts.png" alt="" style="height:64px;width:auto"><b>Thaynara Santana</b><i>Personal Trainer</i></div><h2>Acesso pausado</h2><p>Seu acesso está pausado no momento. Fale com a Thaynara para reativar. Seus dados continuam guardados.</p><button id="lo">Sair</button>');$c('lo').onclick=logout;return}
   if(role=='professional'){sid=sg('cloud_sid');if(sid==me.id){ss('cloud_sid',null);ss('cloud_loaded',null);sid=null}if(!sid){window.cloudNoStudent=true;document.body.classList.add('nostu')}}else sid=p.id;
-  if(!window.cloudNoStudent&&sg('cloud_loaded')!=sid){say('<p>Carregando seus dados…</p>');await loadFull();ss('cloud_loaded',sid);location.reload();return}
+  let stale=false;if(role=='student'){try{stale=localStorage.getItem('ts_pend')!='1'&&Date.now()-(+sg('cloud_fresh')||0)>20000}catch(e){}}
+  if(!window.cloudNoStudent&&(sg('cloud_loaded')!=sid||stale)){say('<p>Carregando seus dados…</p>');await loadFull();ss('cloud_loaded',sid);ss('cloud_fresh',String(Date.now()));location.reload();return}
+  if(role=='student'){let hid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=Date.now()}else if(hid&&Date.now()-hid>120000&&localStorage.getItem('ts_pend')!='1'){hid=0;location.reload()}})}
   if(!window.cloudNoStudent)await loadMaps();window.cloudMe=me;
   let at=true;if(role=='professional'&&sid&&sid!=me.id){const{data:ap}=await sb.from('profiles').select('ativo').eq('id',sid).maybeSingle();at=!(ap&&ap.ativo===false)}
   window.cloudCtx={role,sid,meId:me.id,ativo:at};window.dispatchEvent(new Event('cloudctx'));
