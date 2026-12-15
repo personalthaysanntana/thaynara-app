@@ -6,7 +6,7 @@ const PERFIL=['nome','nasc','nasc_d','sexo','tel','end','urn','urp','urt','tsg',
 const ANAM=['ob','med','cro','les','ale','cir','q0','q1','q2','q3','q4','q5','lgpd','ver','ass','sa_ale','sa_cro','sa_acomp','sa_acomp_q','sa_med','sa_obs','parq1','parq2','parq3','parq4','parq5','parq6','parq7','pq_term','pq_ass','pq_data'];
 const pick=(o,ks)=>{const r={};ks.forEach(k=>{if(o&&o[k]!==undefined)r[k]=o[k]});return r};
 const snapOf=k=>k=='perfil'?pick(S.v,PERFIL):Object.assign(pick(S.v,ANAM),S.t!==undefined?{t:S.t}:{});
-const VER='v46';
+const VER='v47';
 const ov=document.getElementById('cl');
 const css=`#cl{font-family:system-ui,sans-serif;color:#f3e9e2;overflow-y:auto;padding:20px}
 #cl .bx{width:100%;max-width:360px;text-align:center;margin:auto}#cl h2{color:#cd7f5a;margin:0 0 6px;font-weight:600}#cl p{margin:6px 0;color:#c9b8ad;font-size:14px}
@@ -215,7 +215,7 @@ async function start(){
   if(error||!p)throw new Error(error?error.message:'perfil não encontrado');
   me=p;role=p.role;
   if(role=='student'&&p.ativo===false){say('<div class="lg" style="margin:0 auto 12px"><img src="logo-ts.png" alt="" style="height:64px;width:auto"><b>Thaynara Santana</b><i>Personal Trainer</i></div><h2>Acesso pausado</h2><p>Seu acesso está pausado no momento. Fale com a Thaynara para reativar. Seus dados continuam guardados.</p><button id="lo">Sair</button>');$c('lo').onclick=logout;return}
-  if(role=='professional'){sid=sg('cloud_sid');if(sid==me.id){ss('cloud_sid',null);ss('cloud_loaded',null);sid=null}if(!sid){window.cloudNoStudent=true;document.body.classList.add('nostu')}}else sid=p.id;
+  if(role=='professional'){try{const la=+localStorage.getItem('ts_last')||0;if(Date.now()-la>600000){ss('cloud_sid',null);ss('cloud_loaded',null);ss('cloud_view',null)}localStorage.setItem('ts_last',String(Date.now()));setInterval(()=>{try{localStorage.setItem('ts_last',String(Date.now()))}catch(e){}},60000)}catch(e){}sid=sg('cloud_sid');if(sid==me.id){ss('cloud_sid',null);ss('cloud_loaded',null);sid=null}if(!sid){window.cloudNoStudent=true;document.body.classList.add('nostu')}}else sid=p.id;
   let stale=false;if(role=='student'){try{stale=localStorage.getItem('ts_pend')!='1'&&Date.now()-(+sg('cloud_fresh')||0)>20000}catch(e){}}
   if(!window.cloudNoStudent&&(sg('cloud_loaded')!=sid||stale)){say('<p>Carregando seus dados…</p>');await loadFull();ss('cloud_loaded',sid);ss('cloud_fresh',String(Date.now()));location.reload();return}
   if(role=='student'){let hid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=Date.now()}else if(hid&&Date.now()-hid>120000&&localStorage.getItem('ts_pend')!='1'){hid=0;location.reload()}})}
