@@ -12,12 +12,11 @@ st.textContent=`.lp{vertical-align:-.14em;flex:none}#t6 .hx{max-width:760px;marg
 #t6 .hx-search{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:16px 20px;margin:0;border-radius:999px;border:1px solid rgba(205,127,90,.55);background:rgba(205,127,90,.07);color:var(--mu);font-size:16px;text-align:left;cursor:pointer;transition:background .2s,border-color .2s}
 #t6 .hx-search:focus-within,#t6 .hx-search:hover{background:rgba(205,127,90,.14);border-color:var(--ac);outline:none}
 #t6 .hx-search i{font-style:normal;font-size:19px;color:var(--ac,#cd7f5a);display:flex;align-items:center}
-#t6 .hx-stats{display:grid;grid-template-columns:repeat(4,1fr);margin:22px 0 4px;border:1px solid var(--bd);border-radius:18px;background:rgba(255,255,255,.025);overflow:hidden}
+#t6 .hx-stats{display:grid;grid-template-columns:repeat(3,1fr);margin:22px 0 4px;border:1px solid var(--bd);border-radius:18px;background:rgba(255,255,255,.025);overflow:hidden}
 #t6 .hx-stats div{padding:16px 10px 14px;text-align:center;border-left:1px solid var(--bd)}#t6 .hx-stats div:first-child{border-left:0}
 #t6 .hx-stats b{display:block;font-size:30px;font-weight:300;color:var(--tx);line-height:1.1;font-variant-numeric:tabular-nums}
 #t6 .hx-stats small{display:block;margin-top:6px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);line-height:1.25}
 #t6 .hx-stats .on b{color:var(--ac)}
-#t6 #hxp{cursor:pointer;position:relative}#t6 #hxp::after{content:'›';position:absolute;top:8px;right:12px;color:var(--ac);font-size:20px;line-height:1}#t6 #hxp:hover{background:rgba(205,127,90,.08)}#t6 #hxp:active{background:rgba(205,127,90,.16)}
 #t6 .hx-mg{display:flex!important;align-items:center;justify-content:space-between;width:100%;margin:10px 0 4px;padding:14px 18px!important;border:1px solid var(--bd)!important;border-radius:18px!important;background:rgba(255,255,255,.025)!important;box-shadow:none!important;color:var(--tx)!important;text-align:left;cursor:pointer}
 #t6 .hx-mg span{display:block}#t6 .hx-mg b{display:block;font-size:17px;font-weight:400;color:var(--tx);line-height:1.2}
 #t6 .hx-mg small{display:block;margin-top:5px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}
@@ -42,14 +41,14 @@ st.textContent=`.lp{vertical-align:-.14em;flex:none}#t6 .hx{max-width:760px;marg
 #t6 .hx-all{display:block;margin:10px auto 0;padding:6px 10px;border:0;background:transparent;color:var(--mu);font-size:13px;text-decoration:underline;cursor:pointer}
 #t6 .hx-fr{margin:8px 0 0;font-size:13px;line-height:1.4;color:var(--mu,#c9b8ad);font-style:italic;max-width:520px}
 @media(max-width:520px){#t6 .hx-top h1{font-size:21px}#t6 .hx-date{font-size:14px}#t6 #hxg:empty+.hx-date{font-size:18px}#t6 .hx-top img{height:76px}
- #t6 .hx-stats{grid-template-columns:repeat(2,1fr)}#t6 .hx-stats div:nth-child(3){border-left:0}#t6 .hx-stats div:nth-child(n+3){border-top:1px solid var(--bd)}#t6 .hx-stats b{font-size:26px}}`;
+ #t6 .hx-stats div{padding:14px 4px 12px}#t6 .hx-stats b{font-size:26px}#t6 .hx-stats small{font-size:9.5px;letter-spacing:.07em}}`;
 document.head.appendChild(st);
 
 // estrutura nova (o #hs antigo fica oculto para não quebrar o código que o preenche)
 const hs0=document.getElementById('hs');
 t6.innerHTML=`<div class="hx"><div class="hx-top"><div class="lg"><img src="logo-ts.png" alt="Thaynara Santana"><b>Thaynara Santana</b><i>Personal Trainer</i></div><div><h1 id="hxg"></h1><p class="hx-date" id="hxd"></p></div></div><p class="hx-fr" id="hxf" style="margin:2px 0 18px"></p>
 <div class="hx-find"><div class="hx-search"><i><svg class="lp" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2 20 20"/></svg></i><input id="hxq" type="search" placeholder="Buscar aluno pelo nome" autocomplete="off" autocapitalize="words" aria-label="Buscar aluno pelo nome"></div><div class="hx-res" id="hxr" hidden></div></div>
-<div class="hx-stats" id="hxst"><div id="hxa" role="button" tabindex="0" aria-label="Alunos: abrir a lista para ativar ou inativar"><b>—</b><small>Alunos</small></div><div id="hxp" role="button" tabindex="0" aria-label="Aguardando acesso: ver lista"><b>—</b><small>Aguardando acesso</small></div><div id="hxb"><b>—</b><small>Aniversários<br>em 14 dias</small></div><div id="hxl"><b>—</b><small>Alertas<br>de saúde</small></div></div>
+<div class="hx-stats" id="hxst"><div id="hxa" role="button" tabindex="0" aria-label="Alunos: abrir a lista para ativar ou inativar"><b>—</b><small>Alunos</small></div><div id="hxb"><b>—</b><small>Aniversários<br>em 14 dias</small></div><div id="hxl"><b>—</b><small>Alertas<br>de saúde</small></div></div>
 <p class="hx-sec" id="hxsa" hidden>Atenção</p><div id="hal"></div><div id="bd"></div>
 <div class="hx-acts"><button id="hxn" type="button"><b>＋</b>Novo aluno</button></div></div>`;
 if(hs0){hs0.hidden=true;hs0.style.display='none';t6.appendChild(hs0)}
@@ -68,7 +67,7 @@ const idc0=document.getElementById('idc');if(idc0&&idc0.parentElement)idc0.paren
 window.homeHead=()=>{try{head()}catch(e){}};
 const set=(id,v)=>{const el=document.getElementById(id);if(!el)return;el.querySelector('b').textContent=v==null?'—':v;el.classList.toggle('on',v>0&&(id=='hxl'||id=='hxb'))};
 function nums(){const S1=window.cloudStats||{},B=window.cloudBdays||[],A=window.cloudAlerts||[];
- set('hxa',S1.ativos==null?null:S1.ativos);set('hxp',S1.pend==null?null:S1.pend);
+ set('hxa',S1.ativos==null?null:S1.ativos);
  set('hxb',window.cloudBdays?B.length:null);set('hxl',window.cloudAlerts?A.length:null);
  const sa=document.getElementById('hxsa');if(sa)sa.hidden=!((B.length)||(A.length))}
 ['bdays','alerts','hstats','cloudctx'].forEach(e=>window.addEventListener(e,()=>{head();nums()}));
@@ -81,10 +80,10 @@ function res(){const q=nz(document.getElementById('hxq').value).trim(),box=docum
 document.getElementById('hxq').addEventListener('input',()=>{if(!window.cloudStudents&&window.cloudReload)window.cloudReload();res()});
 document.getElementById('hxq').addEventListener('focus',()=>{if(!window.cloudStudents&&window.cloudReload)window.cloudReload()});
 window.addEventListener('hstats',()=>{if(document.getElementById('hxq').value.trim())res()});
-document.getElementById('hxa').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();goSearch()}});document.getElementById('hxp').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();openMg()}});
+document.getElementById('hxa').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();goSearch()}});
 document.getElementById('hxq').addEventListener('keydown',e=>{if(e.key=='Enter'){const f=document.querySelectorAll('#hxr .hx-it');if(f.length>=1&&window.cloudOpen){f[0].click()}}});
 const openMg=()=>{if(window.cloudManage)window.cloudManage()};const goSearch=()=>{const q=document.getElementById('hxq');if(q){window.scrollTo(0,0);q.focus()}};
-t6.addEventListener('click',e=>{if(e.target.closest('#hxa')){goSearch();return}if(e.target.closest('#hxp')){openMg();return}const o=e.target.closest('[data-open]');if(o&&window.cloudOpen){o.disabled=true;o.firstChild.textContent='Abrindo… ';window.cloudOpen(o.dataset.open);return}const b=e.target.closest('button');if(!b)return;
+t6.addEventListener('click',e=>{if(e.target.closest('#hxa')){goSearch();return}const o=e.target.closest('[data-open]');if(o&&window.cloudOpen){o.disabled=true;o.firstChild.textContent='Abrindo… ';window.cloudOpen(o.dataset.open);return}const b=e.target.closest('button');if(!b)return;
  if(b.id=='hxs'&&(window.cloudManage||window.cloudFind))(window.cloudManage||window.cloudFind)();
  else if(b.id=='hxn'&&window.cloudNew)window.cloudNew()});
 // mantém o render original (outros cartões) e redesenha o cabeçalho
