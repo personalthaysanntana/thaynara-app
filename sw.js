@@ -1,5 +1,5 @@
-const CACHE = 'thaynara-pt-v39';
-const ASSETS = ['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./logo.png','./cloud.js'];
+const CACHE = 'thaynara-pt-v41';
+const ASSETS = ['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./logo.png','./fonte-jost.woff2','./fonte-cormorant.woff2','./fonte-cormorant-italico.woff2','./cloud.js'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
   self.skipWaiting();
