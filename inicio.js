@@ -5,8 +5,8 @@ const t6=document.getElementById('t6');if(!t6)return;
 const st=document.createElement('style');
 st.textContent=`.lp{vertical-align:-.14em;flex:none}#t6 .hx{max-width:760px;margin:0 auto;padding:6px 0 24px}
 #t6 .hx-top{display:flex;align-items:center;gap:12px;margin:4px 0 6px}
-#t6 .hx-top img{width:112px;max-width:42%;height:auto;flex:none;margin:0}
-#t6 .hx-date{margin:0;font-size:15px;color:var(--mu)}
+#t6 .hx-top img{height:88px;width:auto;flex:none;margin:0}
+#t6 .hx-date{margin:0;font-size:15px;color:var(--mu)}#t6 #hxg:empty{display:none}#t6 #hxg:empty+.hx-date{font:italic 400 20px/1.25 'Cormorant Garamond',Georgia,serif;color:var(--tx,#f3ece6)}
 #t6 .hx-top h1{margin:0 0 2px;font-size:clamp(28px,5.4vw,38px);font-weight:600;letter-spacing:-.01em;line-height:1.15}
 #t6 .hx-top h1 span{color:inherit}
 #t6 .hx-search{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:16px 20px;margin:0;border-radius:999px;border:1px solid rgba(205,127,90,.55);background:rgba(205,127,90,.07);color:var(--mu);font-size:16px;text-align:left;cursor:pointer;transition:background .2s,border-color .2s}
@@ -17,7 +17,7 @@ st.textContent=`.lp{vertical-align:-.14em;flex:none}#t6 .hx{max-width:760px;marg
 #t6 .hx-stats b{display:block;font-size:30px;font-weight:300;color:var(--tx);line-height:1.1;font-variant-numeric:tabular-nums}
 #t6 .hx-stats small{display:block;margin-top:6px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);line-height:1.25}
 #t6 .hx-stats .on b{color:var(--ac)}
-#t6 #hxa{cursor:pointer;position:relative}#t6 #hxa::after{content:'›';position:absolute;top:8px;right:12px;color:var(--ac);font-size:20px;line-height:1}#t6 #hxa:hover{background:rgba(205,127,90,.08)}#t6 #hxa:active{background:rgba(205,127,90,.16)}
+#t6 #hxp{cursor:pointer;position:relative}#t6 #hxp::after{content:'›';position:absolute;top:8px;right:12px;color:var(--ac);font-size:20px;line-height:1}#t6 #hxp:hover{background:rgba(205,127,90,.08)}#t6 #hxp:active{background:rgba(205,127,90,.16)}
 #t6 .hx-mg{display:flex!important;align-items:center;justify-content:space-between;width:100%;margin:10px 0 4px;padding:14px 18px!important;border:1px solid var(--bd)!important;border-radius:18px!important;background:rgba(255,255,255,.025)!important;box-shadow:none!important;color:var(--tx)!important;text-align:left;cursor:pointer}
 #t6 .hx-mg span{display:block}#t6 .hx-mg b{display:block;font-size:17px;font-weight:400;color:var(--tx);line-height:1.2}
 #t6 .hx-mg small{display:block;margin-top:5px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}
@@ -32,7 +32,7 @@ st.textContent=`.lp{vertical-align:-.14em;flex:none}#t6 .hx{max-width:760px;marg
 #t6 .hx-acts button{flex:1;min-width:150px;padding:14px 18px;border-radius:14px;font-size:15px;border:1px solid var(--bd);background:transparent;color:var(--tx);cursor:pointer;transition:border-color .2s,background .2s}
 #t6 .hx-acts button:hover{border-color:var(--ac);background:rgba(205,127,90,.08)}
 #t6 .hx-acts button b{color:var(--ac);font-weight:500;margin-right:6px}
-.hm #cont{display:none}
+.hm #cont,.hm #idcard,body.nostu #idcard,body.nostu #cont{display:none!important}
 #t6 .hx-search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--tx,#f4f0fb);font-size:16px;padding:0;margin:0;box-shadow:none}
 #t6 .hx-res{margin-top:8px;border:1px solid var(--bd);border-radius:16px;overflow:hidden;background:rgba(255,255,255,.03)}
 #t6 .hx-it{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:15px 18px;margin:0;border:0;border-bottom:1px solid var(--bd);border-radius:0;background:transparent;color:var(--tx,#f4f0fb);font-size:16px;cursor:pointer}
@@ -41,15 +41,15 @@ st.textContent=`.lp{vertical-align:-.14em;flex:none}#t6 .hx{max-width:760px;marg
 #t6 .hx-no{margin:0;padding:15px 18px;color:var(--mu);font-size:14px}
 #t6 .hx-all{display:block;margin:10px auto 0;padding:6px 10px;border:0;background:transparent;color:var(--mu);font-size:13px;text-decoration:underline;cursor:pointer}
 #t6 .hx-fr{margin:8px 0 0;font-size:13px;line-height:1.4;color:var(--mu,#c9b8ad);font-style:italic;max-width:520px}
-@media(max-width:520px){#t6 .hx-top h1{font-size:21px}#t6 .hx-date{font-size:14px}#t6 .hx-top img{max-width:38%}
+@media(max-width:520px){#t6 .hx-top h1{font-size:21px}#t6 .hx-date{font-size:14px}#t6 #hxg:empty+.hx-date{font-size:18px}#t6 .hx-top img{height:76px}
  #t6 .hx-stats{grid-template-columns:repeat(2,1fr)}#t6 .hx-stats div:nth-child(3){border-left:0}#t6 .hx-stats div:nth-child(n+3){border-top:1px solid var(--bd)}#t6 .hx-stats b{font-size:26px}}`;
 document.head.appendChild(st);
 
 // estrutura nova (o #hs antigo fica oculto para não quebrar o código que o preenche)
 const hs0=document.getElementById('hs');
-t6.innerHTML=`<div class="hx"><div class="hx-top"><img src="logo.png" alt="Thaynara Santana Personal Trainer"><div><h1 id="hxg"></h1><p class="hx-date" id="hxd"></p></div></div><p class="hx-fr" id="hxf" style="margin:2px 0 18px"></p>
+t6.innerHTML=`<div class="hx"><div class="hx-top"><div class="lg"><img src="logo-ts.png" alt="Thaynara Santana"><b>Thaynara Santana</b><i>Personal Trainer</i></div><div><h1 id="hxg"></h1><p class="hx-date" id="hxd"></p></div></div><p class="hx-fr" id="hxf" style="margin:2px 0 18px"></p>
 <div class="hx-find"><div class="hx-search"><i><svg class="lp" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2 20 20"/></svg></i><input id="hxq" type="search" placeholder="Buscar aluno pelo nome" autocomplete="off" autocapitalize="words" aria-label="Buscar aluno pelo nome"></div><div class="hx-res" id="hxr" hidden></div></div>
-<div class="hx-stats" id="hxst"><div id="hxa" role="button" tabindex="0" aria-label="Alunos: abrir a lista para ativar ou inativar"><b>—</b><small>Alunos</small></div><div id="hxp"><b>—</b><small>Aguardando acesso</small></div><div id="hxb"><b>—</b><small>Aniversários<br>em 14 dias</small></div><div id="hxl"><b>—</b><small>Alertas<br>de saúde</small></div></div>
+<div class="hx-stats" id="hxst"><div id="hxa" role="button" tabindex="0" aria-label="Alunos: abrir a lista para ativar ou inativar"><b>—</b><small>Alunos</small></div><div id="hxp" role="button" tabindex="0" aria-label="Aguardando acesso: ver lista"><b>—</b><small>Aguardando acesso</small></div><div id="hxb"><b>—</b><small>Aniversários<br>em 14 dias</small></div><div id="hxl"><b>—</b><small>Alertas<br>de saúde</small></div></div>
 <p class="hx-sec" id="hxsa" hidden>Atenção</p><div id="hal"></div><div id="bd"></div>
 <div class="hx-acts"><button id="hxn" type="button"><b>＋</b>Novo aluno</button></div></div>`;
 if(hs0){hs0.hidden=true;hs0.style.display='none';t6.appendChild(hs0)}
@@ -61,7 +61,11 @@ function fraseDia(){const d=new Date(),n=Math.floor(Date.UTC(d.getFullYear(),d.g
 function fraseSet(){const el=document.getElementById('hxf');if(el)el.textContent=fraseDia()}
 function head(){const me=window.cloudMe,nm=(me&&/\s/.test(String(me.nome||'').trim()))?first(me.nome):'Thaynara',d=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
  document.getElementById('hxd').textContent=d.charAt(0).toUpperCase()+d.slice(1);
- document.getElementById('hxg').innerHTML='Olá, <span></span> 🧡';document.querySelector('#hxg span').textContent=nm;fraseSet()}
+ const stu=window.cloudNoStudent===true?'':String(window.cloudStudentName||((window.cloudMe&&window.cloudMe.role=='professional')&&typeof S!=='undefined'&&S.v&&S.v.nome)||'').trim();
+ if(stu){document.getElementById('hxg').textContent=stu;const ih=document.querySelector('#idcard h2');if(ih)ih.textContent=stu;const f=document.getElementById('hxf');if(f)f.hidden=true}
+ else{document.getElementById('hxg').innerHTML='';const f=document.getElementById('hxf');if(f)f.hidden=false;fraseSet()}}
+const idc0=document.getElementById('idc');if(idc0&&idc0.parentElement)idc0.parentElement.id='idcard';
+window.homeHead=()=>{try{head()}catch(e){}};
 const set=(id,v)=>{const el=document.getElementById(id);if(!el)return;el.querySelector('b').textContent=v==null?'—':v;el.classList.toggle('on',v>0&&(id=='hxl'||id=='hxb'))};
 function nums(){const S1=window.cloudStats||{},B=window.cloudBdays||[],A=window.cloudAlerts||[];
  set('hxa',S1.ativos==null?null:S1.ativos);set('hxp',S1.pend==null?null:S1.pend);
@@ -77,10 +81,10 @@ function res(){const q=nz(document.getElementById('hxq').value).trim(),box=docum
 document.getElementById('hxq').addEventListener('input',()=>{if(!window.cloudStudents&&window.cloudReload)window.cloudReload();res()});
 document.getElementById('hxq').addEventListener('focus',()=>{if(!window.cloudStudents&&window.cloudReload)window.cloudReload()});
 window.addEventListener('hstats',()=>{if(document.getElementById('hxq').value.trim())res()});
-document.getElementById('hxa').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();openMg()}});
+document.getElementById('hxa').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();goSearch()}});document.getElementById('hxp').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();openMg()}});
 document.getElementById('hxq').addEventListener('keydown',e=>{if(e.key=='Enter'){const f=document.querySelectorAll('#hxr .hx-it');if(f.length>=1&&window.cloudOpen){f[0].click()}}});
-const openMg=()=>{(window.cloudManage||window.cloudFind)&&(window.cloudManage||window.cloudFind)()};
-t6.addEventListener('click',e=>{if(e.target.closest('#hxa')){openMg();return}const o=e.target.closest('[data-open]');if(o&&window.cloudOpen){o.disabled=true;o.firstChild.textContent='Abrindo… ';window.cloudOpen(o.dataset.open);return}const b=e.target.closest('button');if(!b)return;
+const openMg=()=>{if(window.cloudManage)window.cloudManage()};const goSearch=()=>{const q=document.getElementById('hxq');if(q){window.scrollTo(0,0);q.focus()}};
+t6.addEventListener('click',e=>{if(e.target.closest('#hxa')){goSearch();return}if(e.target.closest('#hxp')){openMg();return}const o=e.target.closest('[data-open]');if(o&&window.cloudOpen){o.disabled=true;o.firstChild.textContent='Abrindo… ';window.cloudOpen(o.dataset.open);return}const b=e.target.closest('button');if(!b)return;
  if(b.id=='hxs'&&(window.cloudManage||window.cloudFind))(window.cloudManage||window.cloudFind)();
  else if(b.id=='hxn'&&window.cloudNew)window.cloudNew()});
 // mantém o render original (outros cartões) e redesenha o cabeçalho

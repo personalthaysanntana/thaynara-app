@@ -6,7 +6,7 @@ body.aluno main{margin-left:var(--sw)!important;padding:0 12px 150px!important}
 body.aluno #tb,body.aluno #t6,body.aluno #t2,body.aluno #t5,body.aluno #mdc,body.aluno #t1 details{display:none!important}
 #sh,#sp,#sav{display:none}#sh.on,#sp.on,#sav.on{display:block}
 #sh h2,#sp h2,#sav h2{margin:4px 0 2px}.hi{color:var(--mu,#c9b8ad);margin:0 0 10px}
-.alh{display:flex;align-items:center;gap:12px;margin:4px 0 6px}.alh .alg{display:block;width:112px;max-width:42%;height:auto;flex:none;margin:0}.alh h2{margin:0 0 2px}.alh .hi{margin:0}
+.alh{display:flex;align-items:center;gap:12px;margin:4px 0 6px}.alh .alg{display:block;height:88px;width:auto;flex:none;margin:0}.alh h2{margin:0 0 2px}.alh .hi{margin:0}
 .fd p{margin:6px 0 0;font-size:16px;line-height:1.4;font-style:italic}.ring{display:flex;align-items:center;gap:14px}.ring svg{flex:none}.ring b{font-size:22px}
 .xc{border:1px solid var(--bd,#3a2519);border-radius:16px;padding:14px;margin:10px 0;background:var(--in,#140d0a)}
 .xc.dn{border-color:var(--ok,#5fbf8a)}.xc h3{margin:0 0 2px;font-size:17px}.xc small{color:var(--mu,#c9b8ad)}
@@ -53,7 +53,7 @@ function startRest(s){tone();clearInterval(rest.t);rest.end=Date.now()+s*1000;co
 let VIEW='v';
 function restCard(){const rd=rsec();return`<div class="c"><h3>Descanso entre séries</h3><p class="hi">Usado quando o exercício não tem descanso definido.</p><div class="lt">${[30,45,60,90,120].map(s=>`<button data-rs="${s}" class="${s==rd?'on':''}">${s}s</button>`).join('')}</div></div>`}
 function hoje(){const sh=$a('sh'),L1=L0||pickLetter(),w=wk(),m=meta(),p=Math.min(1,w/m),R=30,C=2*Math.PI*R;
- let o=`<div class="alh"><img class="alg" src="logo.png" alt="Thaynara Santana Personal Trainer"><div><h2>Olá, ${esc(first(U&&U.nome||S.v.nome))} 🧡</h2><p class="hi">${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</p></div></div><div class="c fd"><span class="eb">💬 Frase do dia</span><p>“${esc(fraseDia())}”</p></div>`;
+ let o=`<div class="alh"><div class="lg"><img class="alg" src="logo-ts.png" alt="Thaynara Santana"><b>Thaynara Santana</b><i>Personal Trainer</i></div><div><h2>Olá, ${esc(first(U&&U.nome||S.v.nome))} 🧡</h2><p class="hi">${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</p></div></div><div class="c fd"><span class="eb">💬 Frase do dia</span><p>“${esc(fraseDia())}”</p></div>`;
  if(!cadOk())o+=`<div class="c" style="border-color:var(--ac,#cd7f5a)"><b>💛 Complete seu cadastro</b><p class="hi">Seus dados e a anamnese ajudam a Thaynara a cuidar melhor de você.</p><button class="p" id="cad">Preencher agora</button></div>`;
  if(true){const hj=(S.ses||[]).filter(r=>String(r.d).slice(0,10)==today()),bad=hj.length&&fl(hj[hj.length-1]).length;
   o+=`<div class="c"${bad?' style="border-color:var(--wa,#ff9090)"':''}><b>🩺 Aferições</b>${bad?'<p class="w">Sua última aferição de hoje ficou fora do limite combinado. Não treine agora e fale com a Thaynara. Se passar mal, procure um médico.</p>':'<p class="hi">Registre pressão, frequência e glicemia antes e depois do treino.</p>'}<button class="p" id="goses">Registrar aferição</button></div>`}
