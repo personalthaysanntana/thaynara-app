@@ -6,7 +6,7 @@ const PERFIL=['nome','nasc','nasc_d','sexo','tel','end','urn','urp','urt','tsg',
 const ANAM=['ob','med','cro','les','ale','cir','q0','q1','q2','q3','q4','q5','lgpd','ver','ass','sa_ale','sa_cro','sa_acomp','sa_acomp_q','sa_med','sa_obs','parq1','parq2','parq3','parq4','parq5','parq6','parq7','pq_term','pq_ass','pq_data'];
 const pick=(o,ks)=>{const r={};ks.forEach(k=>{if(o&&o[k]!==undefined)r[k]=o[k]});return r};
 const snapOf=k=>k=='perfil'?pick(S.v,PERFIL):Object.assign(pick(S.v,ANAM),S.t!==undefined?{t:S.t}:{});
-const VER='v49';
+const VER='v50';
 const ov=document.getElementById('cl');
 const css=`#cl{font-family:system-ui,sans-serif;color:#f3e9e2;overflow-y:auto;padding:20px}
 #cl .bx{width:100%;max-width:360px;text-align:center;margin:auto}#cl h2{color:#cd7f5a;margin:0 0 6px;font-weight:600}#cl p{margin:6px 0;color:#c9b8ad;font-size:14px}
@@ -218,7 +218,7 @@ async function start(){
   if(role=='professional'){try{const la=+localStorage.getItem('ts_last')||0;if(Date.now()-la>600000){ss('cloud_sid',null);ss('cloud_loaded',null);ss('cloud_view',null)}localStorage.setItem('ts_last',String(Date.now()));setInterval(()=>{try{localStorage.setItem('ts_last',String(Date.now()))}catch(e){}},60000)}catch(e){}sid=sg('cloud_sid');if(sid==me.id){ss('cloud_sid',null);ss('cloud_loaded',null);sid=null}if(!sid){window.cloudNoStudent=true;document.body.classList.add('nostu')}}else sid=p.id;
   let stale=false;if(role=='student'){try{stale=localStorage.getItem('ts_pend')!='1'&&Date.now()-(+sg('cloud_fresh')||0)>20000}catch(e){}}
   if(!window.cloudNoStudent&&(sg('cloud_loaded')!=sid||stale)){say('<p>Carregando seus dados…</p>');await loadFull();ss('cloud_loaded',sid);ss('cloud_fresh',String(Date.now()));location.reload();return}
-  if(role=='student'){let hid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=Date.now()}else if(hid&&Date.now()-hid>120000&&localStorage.getItem('ts_pend')!='1'){hid=0;location.reload()}})}
+  if(role=='student'){let hid=0;const busy=()=>{try{if(localStorage.getItem('ts_draft'))return true;const w=JSON.parse(localStorage.getItem('ts_wt')||'null');return !!(w&&w.run&&Date.now()-(+w.start||0)<14400000)}catch(e){return false}};document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=Date.now()}else if(hid&&Date.now()-hid>120000&&localStorage.getItem('ts_pend')!='1'&&!busy()){hid=0;location.reload()}})}
   if(!window.cloudNoStudent)await loadMaps();window.cloudMe=me;
   let at=true;if(role=='professional'&&sid&&sid!=me.id){const{data:ap}=await sb.from('profiles').select('ativo').eq('id',sid).maybeSingle();at=!(ap&&ap.ativo===false)}
   window.cloudCtx={role,sid,meId:me.id,ativo:at};window.dispatchEvent(new Event('cloudctx'));
